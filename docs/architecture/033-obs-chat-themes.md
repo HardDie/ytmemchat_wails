@@ -1,0 +1,80 @@
+# 33. OBS chat page themes
+
+* **Status:** Accepted
+* **Date:** 2026-11-29
+* **Authors:** @HardDie
+
+---
+
+## Context
+
+1. The chat page has one look.
+2. Only `fontSize` and `textColor` change it.
+3. Streamers want the chat to match a stream theme.
+4. A stream theme tool already writes a `chat-theme.json`.
+5. That file mixes canvas sizes, prose, and Google Fonts links.
+6. OBS may run offline, so fonts must be served locally.
+7. Users want new themes without a rebuild.
+
+## Considered options
+
+1. **Read the stream tool's `chat-theme.json` as is**
+   1. Lost. Prose values and per-canvas sizes do not map to CSS.
+2. **App-owned JSON, one file per theme per canvas size**
+   1. Won. Flat keys map to CSS variables; no `canvas` query.
+3. **Client-side theme load in `chat.html`**
+   1. Lost. The old style flashes before the theme arrives.
+4. **Server-side `<link>` injection by `?theme=`**
+   1. Won. The first paint already has the theme.
+
+## Decision
+
+Use options 2 and 4.
+
+1. Format
+   1. One theme is `<name>.json`; the name is the file name.
+   2. One file targets one canvas size.
+   3. The app owns the format; key names borrow from `chat-theme.json`.
+   4. Unknown keys are ignored.
+   5. Missing or empty keys use the `default` theme value.
+   6. Values are checked before they reach CSS.
+2. Fonts
+   1. One family is one folder: `fonts/<family-slug>/`.
+   2. The folder holds `font.css` plus font files.
+   3. Themes name a family; the app finds the folder by slug.
+   4. A missing family gets no import; CSS falls back to `sans-serif`.
+3. Sources
+   1. Built-in themes and fonts are embedded in the app.
+   2. The user config folder holds more.
+   3. The user folder wins on the same name.
+4. Serving
+   1. `/obs/chat?theme=<name>` injects one theme `<link>` server side.
+   2. The theme CSS has font `@import`s, then `:root` variables.
+   3. An invalid or unknown name links `default`.
+5. Queries
+   1. `textColor` is removed; the theme sets text color.
+   2. `fontSize`, `transparent`, and `cap` stay.
+6. Code
+   1. `internal/theme` loads themes and fonts from `fs.FS` sources.
+   2. It renders CSS and has no HTTP or Wails code.
+   3. `internal/obs` serves it.
+
+## Consequences
+
+### Positive
+
+1. One theme file per canvas keeps each file small and flat.
+2. Themes share font folders.
+3. New themes work without a rebuild.
+4. No flash of the old style in OBS.
+
+### Negative and risks
+
+1. Two canvas sizes mean two near-equal files.
+2. URLs with `textColor` lose that color after upgrade.
+3. Theme values are user input; a missed check could inject CSS.
+
+### Neutral
+
+1. Theme choice lives in the Browser Source URL, not settings.
+2. Stream tool themes are copied by hand; there is no importer.

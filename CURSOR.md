@@ -452,6 +452,7 @@ This file stays lean.
 | No-key live chat client | `internal/youtube/nokey` (console: `internal/clients/youtubev1`) |
 | Alert token matching + `commands.yaml` | `internal/alerts` |
 | TTS drivers | `internal/tts` |
+| OBS chat themes and fonts (load, check, render CSS) | `internal/theme` |
 | GitHub self-update | `pkg/update` (caller passes owner, repo, and binary name) |
 | Build version (git tag or commit) | `pkg/version` |
 | Wails project layout / bindings | [Wails first project](https://wails.io/docs/gettingstarted/firstproject/) |
@@ -518,6 +519,7 @@ Official Wails layout:
 │   ├── hotkey/               # chord parse + OS bind (`!nomain`)
 │   ├── alerts/               # command match + media file server
 │   ├── tts/
+│   ├── theme/                # chat theme JSON + font folders → CSS variables
 │   └── secret/               # OS keychain for the YouTube API key
 ├── pkg/
 │   ├── archive/              # zip of one named document plus selected files

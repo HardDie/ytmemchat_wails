@@ -39,6 +39,7 @@ Each Go package needs a package comment and comments on all exports. Check from 
 | `internal/tts` | Ported | `go doc -all ./internal/tts` |
 | `internal/hotkey` | Implemented | `go doc -all ./internal/hotkey` |
 | `internal/secret` | Implemented | `go doc -all ./internal/secret` |
+| `internal/theme` | Implemented | `go doc -all ./internal/theme` |
 | `pkg/archive` | Implemented | `go doc -all ./pkg/archive` |
 | `pkg/update` | Implemented | `go doc -all ./pkg/update` |
 | `pkg/version` | Implemented | `go doc -all ./pkg/version` |
