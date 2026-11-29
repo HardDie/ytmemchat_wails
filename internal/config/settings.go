@@ -32,6 +32,8 @@ type Settings struct {
 	Webhook Webhook `json:"webhook"`
 	// InterruptHotkey is the OS-wide shortcut that stops overlay TTS.
 	InterruptHotkey InterruptHotkey `json:"interruptHotkey"`
+	// Chat holds OBS chat page options picked in the Home pane.
+	Chat Chat `json:"chat"`
 	// Debug writes step logs for chat, commands, and TTS when true.
 	// OBS pages receive the same flag on each WebSocket event.
 	Debug bool `json:"debug"`
@@ -110,6 +112,14 @@ type Webhook struct {
 	Enabled bool `json:"enabled"`
 }
 
+// Chat is OBS chat page settings.
+type Chat struct {
+	// Theme is the chat theme name for the copied Chat URL.
+	// Empty or missing means the default theme.
+	// A name whose file is gone is kept, so a restored file is used again.
+	Theme string `json:"theme"`
+}
+
 // InterruptHotkey is a global keyboard shortcut to interrupt overlay speech.
 type InterruptHotkey struct {
 	// Enabled is nil in old files (treated as on). Pointer so JSON can disable it.
@@ -160,6 +170,7 @@ func (s Settings) TrimSpace() Settings {
 	s.Alerts.MediaPath = strings.TrimSpace(s.Alerts.MediaPath)
 	s.Alerts.CommandsFilePath = strings.TrimSpace(s.Alerts.CommandsFilePath)
 	s.InterruptHotkey.Chord = strings.TrimSpace(s.InterruptHotkey.Chord)
+	s.Chat.Theme = strings.TrimSpace(s.Chat.Theme)
 	if s.InterruptHotkey.Chord == "" {
 		s.InterruptHotkey.Chord = hotkey.DefaultChord
 	}

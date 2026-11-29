@@ -6,6 +6,10 @@ export function ChatURLWithTheme(arg1) {
   return window['go']['home']['Home']['ChatURLWithTheme'](arg1);
 }
 
+export function GetChatTheme() {
+  return window['go']['home']['Home']['GetChatTheme']();
+}
+
 export function GetChatThemes() {
   return window['go']['home']['Home']['GetChatThemes']();
 }
@@ -28,6 +32,10 @@ export function LookupLatestStream(arg1, arg2) {
 
 export function OpenThemesFolder() {
   return window['go']['home']['Home']['OpenThemesFolder']();
+}
+
+export function SetChatTheme(arg1) {
+  return window['go']['home']['Home']['SetChatTheme'](arg1);
 }
 
 export function Start() {

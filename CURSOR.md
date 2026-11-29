@@ -265,6 +265,8 @@ Idiomatic pattern:
    3. Do not rely on `OnShutdown` alone (force-quit / crash skips it).
    4. Atomic write: temp file in the same dir, `fsync`, then `Rename`.
    5. File mode `0600` because the file holds `YOUTUBE_API_KEY`.
+   6. `chat.theme` is saved by Home `SetChatTheme`, not by `SaveSettings`.
+   7. `PersistSettings` keeps the stored `chat.theme`, so a stale form cannot overwrite it.
 6. **Bindings**
    1. One Wails struct per pane under `bindings/` (`home`, `configuration`, `commands`, `test`).
    2. Sidebar chrome uses `bindings/sidebar`.
@@ -283,6 +285,9 @@ Idiomatic pattern:
    15. Never fall back on invalid key.
    16. Connect runs in a goroutine.
    17. After each chat line (YouTube, `POST /api/webhook`, or **Send**): overlay `alert` on a command match, else TTS when enabled.
+   18. Home themes: `GetChatThemes`, `ChatURLWithTheme`, `OpenThemesFolder`.
+   19. Home `GetChatTheme` returns the saved theme resolved in Go (`default` if missing).
+   20. Home `SetChatTheme` validates the name and saves only `chat.theme`.
    18. Inject/test run while OBS HTTP is up. YouTube Start is not required.
    19. Empty `commandsFilePath` with no media folder skips the matcher.
    20. A bad commands file fails Start (inject logs and skips the matcher).
@@ -347,8 +352,9 @@ Idiomatic pattern:
        3. Each command File.
    25. Listen on the local network on/off (default off) ([032](docs/architecture/032-obs-http-loopback-and-guard.md)).
    26. Home theme select changes only the shown and copied Chat URL.
-       1. It is not saved; each launch starts at `default`.
+       1. It is saved in `config.json` (`chat.theme`) and restored on launch.
        2. **Refresh** re-reads the list. **Open themes folder** opens the user folder.
+       3. A saved theme with no file shows as `default`; the saved name is kept.
 8. **API key**
    1. Optional.
    2. Empty means use `youtube/nokey`.

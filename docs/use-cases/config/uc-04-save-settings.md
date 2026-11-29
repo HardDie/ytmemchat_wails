@@ -21,6 +21,7 @@
 * **4b. Corrupt JSON:** Load returns an error; it does not panic and does not overwrite the file.
 * **Start with empty API key:** `HasAPIKey` is false (no-key YouTube client). Whitespace-only key counts as empty.
 * **Start with empty stream ID:** `CanStart` returns `ErrStreamIDRequired`. Errors never include the API key.
+* **Chat theme:** Home `SetChatTheme` saves `chat.theme` alone. `SaveSettings` keeps the stored value.
 
 ## Postconditions
 

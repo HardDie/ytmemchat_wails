@@ -7,9 +7,21 @@ func (h *Home) GetChatThemes() []ChatTheme {
 }
 
 // ChatURLWithTheme is the Chat URL with ?theme=<name>. Empty, default,
-// invalid, or unknown names give the plain Chat URL. The choice is not saved.
+// invalid, or unknown names give the plain Chat URL.
 func (h *Home) ChatURLWithTheme(name string) string {
 	return h.app.ChatURLWithTheme(name)
+}
+
+// GetChatTheme is the saved chat theme, resolved against the current list.
+// A saved theme whose file is gone gives "default". The saved name is kept.
+func (h *Home) GetChatTheme() string {
+	return h.app.ChatTheme()
+}
+
+// SetChatTheme saves name as the chat theme in config.json.
+// Only this field changes. Invalid or unknown names return an error.
+func (h *Home) SetChatTheme(name string) error {
+	return h.app.SetChatTheme(name)
 }
 
 // OpenThemesFolder creates the user themes folder if needed and opens it

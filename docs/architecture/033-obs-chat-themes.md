@@ -85,13 +85,21 @@ Use options 2 and 4.
    1. Home lists themes in a select next to the Chat URL, `default` first.
    2. A user theme shows a `user` marker.
    3. A user copy of a built-in name shows `user override`.
-   4. Picking one only rewrites the shown and copied Chat URL.
+   4. Picking one rewrites the shown and copied Chat URL.
    5. Go builds that URL.
    6. `default` or an unknown name drops the `theme` query.
-   7. The choice is not saved; each launch starts at `default`.
+   7. The choice is saved in `config.json` as `chat.theme`.
    8. **Refresh** re-reads the list from disk.
    9. **Open themes folder** creates `themes/` if needed.
    10. It then opens that folder in the OS file manager.
+   11. Picking a theme saves it at once via `SetChatTheme`.
+   12. It writes only `chat.theme`; other settings stay as they are.
+   13. Empty or missing `chat.theme` means `default`.
+   14. The Configuration save keeps the stored theme; a stale form cannot overwrite it.
+   15. On load, Go resolves the saved name against the current list (`GetChatTheme`).
+   16. A saved theme with no file shows as `default`; the Chat URL has no `theme` query.
+   17. The saved name is not rewritten, so a file put back later is used again.
+   18. Invalid or unknown names are rejected on save.
 
 ## Consequences
 
@@ -110,5 +118,5 @@ Use options 2 and 4.
 
 ### Neutral
 
-1. Theme choice lives in the Browser Source URL, not settings.
+1. OBS reads the theme from the Browser Source URL; settings only keep the Home pick.
 2. Stream tool themes are copied by hand; there is no importer.

@@ -60,7 +60,7 @@ To drop the dark background when the source sits over gameplay, use:
 http://127.0.0.1:8080/obs/chat?transparent=1
 ```
 
-To change the chat look, pick a **Theme** under the Chat URL before you copy it. Font size, text color, and other chat query parameters are on [Chat URL](Chat-URL). Ignore the **Overlay** URL for this guide.
+To change the chat look, pick a **Theme** under the Chat URL before you copy it. The app remembers your pick. Font size, text color, and other chat query parameters are on [Chat URL](Chat-URL). Ignore the **Overlay** URL for this guide.
 
 The index URL (`http://127.0.0.1:8080/`) lists the chat and overlay pages. Do not use it as an OBS source.
 

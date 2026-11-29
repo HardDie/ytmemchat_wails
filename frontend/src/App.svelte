@@ -3,12 +3,14 @@
   import { AppVersion } from '../wailsjs/go/sidebar/Sidebar.js'
   import {
     ChatURLWithTheme,
+    GetChatTheme,
     GetChatThemes,
     GetOBSStatus,
     GetRunStatus,
     InterruptTTS,
     LookupLatestStream,
     OpenThemesFolder,
+    SetChatTheme,
     Start,
     Stop,
   } from '../wailsjs/go/home/Home.js'
@@ -130,9 +132,7 @@
   async function refreshThemes(): Promise<void> {
     try {
       chatThemes = (await GetChatThemes()) ?? []
-      if (!chatThemes.some((t) => t.name === chatTheme)) {
-        chatTheme = 'default'
-      }
+      chatTheme = (await GetChatTheme()) || 'default'
       chatUrl = await ChatURLWithTheme(chatTheme)
     } catch (e) {
       notify(String(e), 'err')
@@ -140,7 +140,15 @@
   }
 
   async function pickChatTheme(name: string): Promise<void> {
+    const prev = chatTheme
     chatTheme = name
+    try {
+      await SetChatTheme(name)
+    } catch (e) {
+      chatTheme = prev
+      notify(String(e), 'err')
+      return
+    }
     try {
       chatUrl = await ChatURLWithTheme(name)
     } catch (e) {

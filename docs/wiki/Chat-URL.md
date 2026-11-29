@@ -23,7 +23,7 @@ Add query parameters after `?`, joined with `&`. Restart or refresh the Browser 
 
 `transparent=0`, empty values, and unknown names are ignored.
 
-On **Home**, the **Theme** list next to the Chat URL adds `theme` for you. Pick a theme, then **Copy**. The choice is not saved; the app starts at `default` each time. Themes you add to the user folder show with a `user` marker. Click **Refresh** after adding a file, or **Open themes folder** to find the folder.
+On **Home**, the **Theme** list next to the Chat URL adds `theme` for you. Pick a theme, then **Copy**. The app saves your choice and restores it on the next launch. If the saved theme file is gone, the list shows `default` and the Chat URL has no `theme`; put the file back and click **Refresh** to get it again. Themes you add to the user folder show with a `user` marker. Click **Refresh** after adding a file, or **Open themes folder** to find the folder.
 
 `v` is not one of these. The app adds it (the release tag, or the commit while developing) so OBS loads the page and `script.js` for the running build. Leave it off the Browser Source URL.
 

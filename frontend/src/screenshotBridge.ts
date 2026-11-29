@@ -48,6 +48,8 @@ const run = {
 const home: Record<string, Fn> = {
   ChatURLWithTheme: (name: unknown) =>
     Promise.resolve(!name || name === 'default' ? obs.chatUrl : `${obs.chatUrl}?theme=${name}`),
+  GetChatTheme: ok('default'),
+  SetChatTheme: ok(undefined),
   GetChatThemes: ok([
     { name: 'default', builtin: true, user: false },
     { name: 'try-to-play-dark-1080', builtin: true, user: false },

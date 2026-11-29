@@ -1,12 +1,15 @@
 package main
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"reflect"
 	"testing"
 
+	"github.com/HardDie/ytmemchat_wails/bindings/configuration"
 	"github.com/HardDie/ytmemchat_wails/internal/config"
+	"github.com/HardDie/ytmemchat_wails/internal/theme"
 )
 
 func themeTestApp(t *testing.T) (*App, string) {
@@ -83,5 +86,124 @@ func TestThemesFolder_creates(t *testing.T) {
 	}
 	if fi, err := os.Stat(dir); err != nil || !fi.IsDir() {
 		t.Fatalf("stat: %v", err)
+	}
+}
+
+func TestChatTheme_defaultWhenUnset(t *testing.T) {
+	a, _ := themeTestApp(t)
+	if got := a.ChatTheme(); got != "default" {
+		t.Fatalf("got %q", got)
+	}
+}
+
+func TestSetChatTheme_savesAndPersists(t *testing.T) {
+	a, root := themeTestApp(t)
+	if err := a.SetChatTheme("try-to-play-dark-1440"); err != nil {
+		t.Fatal(err)
+	}
+	if got := a.ChatTheme(); got != "try-to-play-dark-1440" {
+		t.Fatalf("got %q", got)
+	}
+	b := newAppWithStore(config.NewStore(filepath.Join(root, config.FileName)))
+	b.loadLocked()
+	if got := b.ChatTheme(); got != "try-to-play-dark-1440" {
+		t.Fatalf("after reload got %q", got)
+	}
+	if got := b.settings.Chat.Theme; got != "try-to-play-dark-1440" {
+		t.Fatalf("stored %q", got)
+	}
+}
+
+func TestSetChatTheme_keepsOtherSettings(t *testing.T) {
+	a, _ := themeTestApp(t)
+	cur, _ := a.SettingsSnapshot()
+	cur.Youtube.StreamID = "liveid"
+	if err := a.PersistSettings(cur); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.SetChatTheme("try-to-play-dark-1080"); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := a.SettingsSnapshot()
+	if got.Youtube.StreamID != "liveid" || got.Chat.Theme != "try-to-play-dark-1080" {
+		t.Fatalf("got %+v", got)
+	}
+}
+
+func TestSetChatTheme_rejectsBadNames(t *testing.T) {
+	a, _ := themeTestApp(t)
+	if err := a.SetChatTheme("../x"); !errors.Is(err, theme.ErrInvalidName) {
+		t.Fatalf("invalid: %v", err)
+	}
+	if err := a.SetChatTheme("Bad Name"); !errors.Is(err, theme.ErrInvalidName) {
+		t.Fatalf("invalid: %v", err)
+	}
+	if err := a.SetChatTheme("missing"); !errors.Is(err, theme.ErrNotFound) {
+		t.Fatalf("missing: %v", err)
+	}
+	got, _ := a.SettingsSnapshot()
+	if got.Chat.Theme != "" {
+		t.Fatalf("stored %q", got.Chat.Theme)
+	}
+}
+
+func TestSaveSettings_keepsChatTheme(t *testing.T) {
+	a, root := themeTestApp(t)
+	c := configuration.New(a)
+	form := c.GetSettings()
+	if err := a.SetChatTheme("try-to-play-dark-1440"); err != nil {
+		t.Fatal(err)
+	}
+	form.StreamID = "liveid"
+	if err := c.SaveSettings(form); err != nil {
+		t.Fatal(err)
+	}
+	stale, _ := a.SettingsSnapshot()
+	stale.Chat.Theme = "default"
+	if err := a.PersistSettings(stale); err != nil {
+		t.Fatal(err)
+	}
+	disk, err := config.NewStore(filepath.Join(root, config.FileName)).Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if disk.Chat.Theme != "try-to-play-dark-1440" || disk.Youtube.StreamID != "liveid" {
+		t.Fatalf("disk %+v", disk)
+	}
+}
+
+func TestChatTheme_missingFallsBackAndReturns(t *testing.T) {
+	a, root := themeTestApp(t)
+	file := filepath.Join(root, "themes", "mine.json")
+	writeFile(t, file, `{}`)
+	if err := a.SetChatTheme("mine"); err != nil {
+		t.Fatal(err)
+	}
+	base := a.GetOBSStatus().ChatURL
+	if got := a.ChatURLWithTheme(a.ChatTheme()); got != base+"?theme=mine" {
+		t.Fatalf("url %q", got)
+	}
+	if err := os.Remove(file); err != nil {
+		t.Fatal(err)
+	}
+	if got := a.ChatTheme(); got != "default" {
+		t.Fatalf("missing: got %q", got)
+	}
+	if got := a.ChatURLWithTheme(a.ChatTheme()); got != base {
+		t.Fatalf("missing url %q", got)
+	}
+	disk, err := config.NewStore(filepath.Join(root, config.FileName)).Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if disk.Chat.Theme != "mine" {
+		t.Fatalf("saved name rewritten: %q", disk.Chat.Theme)
+	}
+	writeFile(t, file, `{}`)
+	if got := a.ChatTheme(); got != "mine" {
+		t.Fatalf("restored: got %q", got)
+	}
+	if got := a.ChatURLWithTheme(a.ChatTheme()); got != base+"?theme=mine" {
+		t.Fatalf("restored url %q", got)
 	}
 }

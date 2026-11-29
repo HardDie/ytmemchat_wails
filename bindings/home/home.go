@@ -26,6 +26,8 @@ type api interface {
 	NotifyRun()
 	ChatThemes() []ChatTheme
 	ChatURLWithTheme(name string) string
+	ChatTheme() string
+	SetChatTheme(name string) error
 	ThemesFolder() (string, error)
 }
 

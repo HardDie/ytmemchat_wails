@@ -32,3 +32,22 @@ func TestOpenThemesFolder(t *testing.T) {
 		t.Fatalf("err %v", err)
 	}
 }
+
+func TestGetSetChatTheme(t *testing.T) {
+	st := &homeStub{chatTheme: "default"}
+	h := New(st)
+	if got := h.GetChatTheme(); got != "default" {
+		t.Fatalf("got %q", got)
+	}
+	if err := h.SetChatTheme("mine"); err != nil {
+		t.Fatal(err)
+	}
+	if got := h.GetChatTheme(); got != "mine" {
+		t.Fatalf("got %q", got)
+	}
+	boom := errors.New("boom")
+	st.setThemeErr = boom
+	if err := h.SetChatTheme("x"); !errors.Is(err, boom) {
+		t.Fatalf("err %v", err)
+	}
+}

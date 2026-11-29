@@ -250,3 +250,41 @@ func TestJSON_doesNotRequireEnv(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestSaveLoad_chatTheme(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.json")
+	st := NewStore(path)
+	in := Defaults()
+	in.Chat.Theme = " mine "
+	if err := st.Save(in); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), `"chat": {`) || !strings.Contains(string(raw), `"theme": "mine"`) {
+		t.Fatalf("json %s", raw)
+	}
+	out, err := st.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out.Chat.Theme != "mine" {
+		t.Fatalf("theme = %q", out.Chat.Theme)
+	}
+}
+
+func TestLoad_oldFileWithoutChatTheme(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.json")
+	if err := os.WriteFile(path, []byte(`{"version":1,"server":{"port":"7777"}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	got, err := NewStore(path).Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Chat.Theme != "" {
+		t.Fatalf("theme = %q", got.Chat.Theme)
+	}
+}

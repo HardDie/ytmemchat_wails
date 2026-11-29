@@ -22,6 +22,8 @@ type homeStub struct {
 	themes      []ChatTheme
 	themesDir   string
 	themesErr   error
+	chatTheme   string
+	setThemeErr error
 }
 
 func (s *homeStub) Start() error {
@@ -62,3 +64,13 @@ func (s *homeStub) ChatURLWithTheme(name string) string {
 }
 
 func (s *homeStub) ThemesFolder() (string, error) { return s.themesDir, s.themesErr }
+
+func (s *homeStub) ChatTheme() string { return s.chatTheme }
+
+func (s *homeStub) SetChatTheme(name string) error {
+	if s.setThemeErr != nil {
+		return s.setThemeErr
+	}
+	s.chatTheme = name
+	return nil
+}

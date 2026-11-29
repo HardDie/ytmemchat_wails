@@ -30,22 +30,16 @@ func (a *App) ConfigFilePath() string {
 }
 
 // PersistSettings writes next to disk, reloads memory, and may restart OBS HTTP.
+// The stored chat theme is kept: only [App.SetChatTheme] changes it.
+// So a stale Configuration form cannot overwrite the Home choice.
 func (a *App) PersistSettings(next config.Settings) error {
 	a.mu.Lock()
-	if a.store == nil {
-		err := a.storeErr
-		a.mu.Unlock()
-		if err != nil {
-			return fmt.Errorf("config: %w", err)
-		}
-		return fmt.Errorf("config: no store")
-	}
-	if err := a.store.Save(next); err != nil {
+	next.Chat = a.settings.Chat
+	old := a.settings
+	if err := a.saveSettingsLocked(next); err != nil {
 		a.mu.Unlock()
 		return err
 	}
-	old := a.settings
-	a.loadLocked()
 	skip := a.skipHTTP
 	var httpErr error
 	if !skip {
@@ -58,6 +52,22 @@ func (a *App) PersistSettings(next config.Settings) error {
 	a.mu.Unlock()
 	a.syncInterruptHotkey()
 	return httpErr
+}
+
+// saveSettingsLocked writes next to disk and reloads a.settings.
+// The caller holds a.mu.
+func (a *App) saveSettingsLocked(next config.Settings) error {
+	if a.store == nil {
+		if a.storeErr != nil {
+			return fmt.Errorf("config: %w", a.storeErr)
+		}
+		return fmt.Errorf("config: no store")
+	}
+	if err := a.store.Save(next); err != nil {
+		return err
+	}
+	a.loadLocked()
+	return nil
 }
 
 // DialogContext is the Wails window context, or nil before startup.

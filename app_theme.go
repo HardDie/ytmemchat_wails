@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/HardDie/ytmemchat_wails/bindings/home"
 	"github.com/HardDie/ytmemchat_wails/internal/config"
@@ -46,12 +47,56 @@ func (a *App) ChatURLWithTheme(name string) string {
 	if name == "" || name == theme.DefaultName || !theme.ValidName(name) {
 		return base
 	}
-	for _, e := range a.themeEntries() {
-		if e.Name == name {
-			return base + "?" + url.Values{obs.QueryTheme: {name}}.Encode()
-		}
+	if a.hasTheme(name) {
+		return base + "?" + url.Values{obs.QueryTheme: {name}}.Encode()
 	}
 	return base
+}
+
+// ChatTheme is the effective saved chat theme name.
+// Empty, invalid, or missing names give [theme.DefaultName].
+// The saved name is not rewritten, so a restored file is used again.
+func (a *App) ChatTheme() string {
+	a.mu.Lock()
+	name := a.settings.Chat.Theme
+	a.mu.Unlock()
+	if name == "" || name == theme.DefaultName || !theme.ValidName(name) {
+		return theme.DefaultName
+	}
+	if a.hasTheme(name) {
+		return name
+	}
+	return theme.DefaultName
+}
+
+// SetChatTheme saves name as the chat theme. Other settings stay as they are.
+// The name must be valid and in the current theme list.
+func (a *App) SetChatTheme(name string) error {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		name = theme.DefaultName
+	}
+	if !theme.ValidName(name) {
+		return fmt.Errorf("chat theme %q: %w", name, theme.ErrInvalidName)
+	}
+	if !a.hasTheme(name) {
+		return fmt.Errorf("chat theme %q: %w", name, theme.ErrNotFound)
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	next := a.settings
+	next.Chat.Theme = name
+	return a.saveSettingsLocked(next)
+}
+
+// hasTheme reports whether name is in the current theme list.
+func (a *App) hasTheme(name string) bool {
+	for _, e := range a.themeEntries() {
+		if e.Name == name {
+			return true
+		}
+	}
+	return false
 }
 
 // ThemesFolder returns <root>/themes and creates it when missing.
