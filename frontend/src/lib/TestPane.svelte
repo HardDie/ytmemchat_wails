@@ -1,15 +1,25 @@
 <script lang="ts">
   import type { home } from '../../wailsjs/go/models'
 
-  export let testMessage: string
-  export let obs: home.OBSStatus | null
-  export let onSend: () => Promise<void>
-  export let onFlush: () => Promise<void>
+  interface Props {
+    testMessage: string;
+    obs: home.OBSStatus | null;
+    onSend: () => Promise<void>;
+    onFlush: () => Promise<void>;
+  }
 
-  $: canSend = !!(obs && obs.listening && testMessage.trim())
-  $: canFlush = !!(obs && obs.listening)
+  let {
+    testMessage = $bindable(),
+    obs,
+    onSend,
+    onFlush
+  }: Props = $props();
 
-  function submit(): void {
+  let canSend = $derived(!!(obs && obs.listening && testMessage.trim()))
+  let canFlush = $derived(!!(obs && obs.listening))
+
+  function submit(ev: SubmitEvent): void {
+    ev.preventDefault()
     if (!canSend) {
       return
     }
@@ -24,7 +34,7 @@
     <h2>Payload</h2>
     <span class="badge {obs && obs.listening ? 'badge-ok' : 'badge-danger'}">{obs && obs.listening ? 'Ready' : 'OBS offline'}</span>
   </header>
-  <form on:submit|preventDefault={submit}>
+  <form onsubmit={submit}>
     <label class="field">
       Message
       <input autocomplete="off" bind:value={testMessage} placeholder="@jump or hello" spellcheck="false" type="text" />
@@ -34,7 +44,7 @@
       <button class="btn btn-primary" disabled={!canSend} type="submit">
         Send
       </button>
-      <button class="btn" disabled={!canFlush} on:click={() => void onFlush()} type="button">
+      <button class="btn" disabled={!canFlush} onclick={() => void onFlush()} type="button">
         Flush chat
       </button>
     </div>

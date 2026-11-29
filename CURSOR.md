@@ -456,7 +456,7 @@ Scaffold:
 Prerequisites:
 
 1. Go
-2. Node/npm
+2. Node 20.19+ or 22.12+ and npm
 3. Wails CLI (`go install github.com/wailsapp/wails/v2/cmd/wails@latest`)
 4. Xcode CLT
 
@@ -527,6 +527,8 @@ Official Wails layout:
 5. Overlay HTML stays in Go embeds, not in `frontend/`.
 6. OBS loads the HTTP server, not the Wails webview.
 7. Reusable code with no app identity lives in `pkg/`.
+8. The window UI is Svelte 5 with runes ([034](docs/architecture/034-svelte-5-runes.md)).
+   1. No `svelte/legacy`, no `on:` directives, no `createEventDispatcher`.
 
 ```text
 .

@@ -1,4 +1,4 @@
-<script context="module" lang="ts">
+<script module lang="ts">
   export type NoticeKind = 'ok' | 'err'
 
   export type Notice = {
@@ -16,7 +16,11 @@
   /** How long a toast stays visible. Change this to retune the timeout. */
   const NOTIFICATION_MS = 4000
 
-  export let notices: Notice[] = []
+  interface Props {
+    notices?: Notice[];
+  }
+
+  let { notices = $bindable([]) }: Props = $props();
 
   const timers = new Map<number, number>()
   const paused = new Set<number>()
@@ -78,7 +82,9 @@
     }
   }
 
-  $: watch(notices)
+  $effect(() => {
+    watch(notices)
+  })
 
   onDestroy(() => {
     for (const timer of timers.values()) {
@@ -98,8 +104,8 @@
       in:fly={{ x: 28, duration: 280 }}
       out:fly={{ x: 24, duration: 180 }}
       animate:flip={{ duration: 180 }}
-      on:mouseenter={() => pause(notice.id)}
-      on:mouseleave={() => resume(notice.id)}
+      onmouseenter={() => pause(notice.id)}
+      onmouseleave={() => resume(notice.id)}
     >
       <span class="notice-mark" aria-hidden="true"></span>
       <p>{notice.text}</p>

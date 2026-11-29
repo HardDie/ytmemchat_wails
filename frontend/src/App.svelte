@@ -43,41 +43,41 @@
     update: 'Update',
   }
 
-  let page: Page = 'home'
-  let streamId = ''
-  let apiKey = ''
-  let port = '8080'
-  let listenLan = false
-  let ttsEnabled = false
-  let ttsVoiceName = ''
-  let alertsEnabled = false
-  let alertsToken = '@'
-  let alertsMediaPath = ''
-  let alertsCommandsFilePath = ''
-  let alertsCommandsFileCustom = false
-  let webhookEnabled = false
-  let interruptHotkeyEnabled = true
-  let interruptHotkeyChord = 'Ctrl+Shift+I'
-  let interruptHotkeyError = ''
-  let apiKeyInKeychain = false
-  let debug = false
-  let testMessage = ''
-  let configPath = ''
-  let saving = false
-  let starting = false
-  let lookingUp = false
-  let obs: home.OBSStatus | null = null
-  let chatThemes: home.ChatTheme[] = []
-  let chatTheme = 'default'
-  let chatUrl = ''
-  let run: home.RunStatus | null = null
-  let appVersion = ''
-  let updateStatus: updateModels.Status | null = null
-  let updateBusy = false
-  let updateDownloaded = false
-  let updateProgress: { done: number; total: number } | null = null
+  let page: Page = $state('home')
+  let streamId = $state('')
+  let apiKey = $state('')
+  let port = $state('8080')
+  let listenLan = $state(false)
+  let ttsEnabled = $state(false)
+  let ttsVoiceName = $state('')
+  let alertsEnabled = $state(false)
+  let alertsToken = $state('@')
+  let alertsMediaPath = $state('')
+  let alertsCommandsFilePath = $state('')
+  let alertsCommandsFileCustom = $state(false)
+  let webhookEnabled = $state(false)
+  let interruptHotkeyEnabled = $state(true)
+  let interruptHotkeyChord = $state('Ctrl+Shift+I')
+  let interruptHotkeyError = $state('')
+  let apiKeyInKeychain = $state(false)
+  let debug = $state(false)
+  let testMessage = $state('')
+  let configPath = $state('')
+  let saving = $state(false)
+  let starting = $state(false)
+  let lookingUp = $state(false)
+  let obs: home.OBSStatus | null = $state(null)
+  let chatThemes: home.ChatTheme[] = $state([])
+  let chatTheme = $state('default')
+  let chatUrl = $state('')
+  let run: home.RunStatus | null = $state(null)
+  let appVersion = $state('')
+  let updateStatus: updateModels.Status | null = $state(null)
+  let updateBusy = $state(false)
+  let updateDownloaded = $state(false)
+  let updateProgress: { done: number; total: number } | null = $state(null)
 
-  let notices: Notice[] = []
+  let notices: Notice[] = $state([])
   let noticeSeq = 0
 
   function notify(text: string, kind: NoticeKind = 'ok'): void {
@@ -169,11 +169,11 @@
     run = await GetRunStatus()
   }
 
-  onMount(async () => {
-    EventsOn('pipeline', (s: home.RunStatus) => {
+  onMount(() => {
+    const offPipeline = EventsOn('pipeline', (s: home.RunStatus) => {
       run = s
     })
-    EventsOn('update:progress', (p: { done: number; total: number }) => {
+    const offProgress = EventsOn('update:progress', (p: { done: number; total: number }) => {
       updateProgress = p
     })
     const quotaTick = window.setInterval(() => {
@@ -185,6 +185,15 @@
           /* keep last status */
         })
     }, 2000)
+    void loadInitial()
+    return () => {
+      offPipeline()
+      offProgress()
+      window.clearInterval(quotaTick)
+    }
+  })
+
+  async function loadInitial(): Promise<void> {
     try {
       const [s, path, ver] = await Promise.all([GetSettings(), ConfigPath(), AppVersion()])
       applyForm(s)
@@ -196,10 +205,7 @@
     } catch (e) {
       notify(String(e), 'err')
     }
-    return () => {
-      window.clearInterval(quotaTick)
-    }
-  })
+  }
 
   async function refreshImported(): Promise<void> {
     const s = await GetSettings()
@@ -391,11 +397,11 @@
       <div class="brand-sub">Operator console</div>
     </div>
     <nav class="panes" aria-label="Window panes">
-      <button class="pane-btn" class:active={page === 'home'} type="button" on:click={() => { page = 'home' }}>Home</button>
-      <button class="pane-btn" class:active={page === 'config'} type="button" on:click={() => { page = 'config' }}>Configuration</button>
-      <button class="pane-btn" class:active={page === 'commands'} type="button" on:click={() => { page = 'commands' }}>Commands</button>
-      <button class="pane-btn" class:active={page === 'test'} type="button" on:click={() => { page = 'test' }}>Test</button>
-      <button class="pane-btn" class:active={page === 'update'} type="button" on:click={() => { page = 'update' }}>Update</button>
+      <button class="pane-btn" class:active={page === 'home'} type="button" onclick={() => { page = 'home' }}>Home</button>
+      <button class="pane-btn" class:active={page === 'config'} type="button" onclick={() => { page = 'config' }}>Configuration</button>
+      <button class="pane-btn" class:active={page === 'commands'} type="button" onclick={() => { page = 'commands' }}>Commands</button>
+      <button class="pane-btn" class:active={page === 'test'} type="button" onclick={() => { page = 'test' }}>Test</button>
+      <button class="pane-btn" class:active={page === 'update'} type="button" onclick={() => { page = 'update' }}>Update</button>
     </nav>
     {#if appVersion}
       <div class="sidebar-version" title={appVersion}>{appVersion}</div>

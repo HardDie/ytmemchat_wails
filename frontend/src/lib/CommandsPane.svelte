@@ -17,28 +17,40 @@
   import { formatDecimal, optionalFloat } from './commands/decimal'
   import type { CommandFields } from './commands/types'
 
-  export let mediaPath: string
-  export let commandsFilePath: string
-  export let token: string
-  export let canTest: boolean
-  export let alertsEnabled: boolean
-  export let notify: (text: string, kind?: NoticeKind) => void
-  export let onImported: () => Promise<void> = async () => {}
+  interface Props {
+    mediaPath: string;
+    commandsFilePath: string;
+    token: string;
+    canTest: boolean;
+    alertsEnabled: boolean;
+    notify: (text: string, kind?: NoticeKind) => void;
+    onImported?: () => Promise<void>;
+  }
 
-  let path = ''
-  let rows: CommandFields[] = []
-  let saving = false
-  let exporting = false
-  let importing = false
-  let loading = false
+  let {
+    mediaPath,
+    commandsFilePath,
+    token,
+    canTest,
+    alertsEnabled,
+    notify,
+    onImported = async () => {}
+  }: Props = $props();
+
+  let path = $state('')
+  let rows: CommandFields[] = $state([])
+  let saving = $state(false)
+  let exporting = $state(false)
+  let importing = $state(false)
+  let loading = $state(false)
   let alive = true
 
-  $: hasMedia = mediaPath.trim() !== ''
+  let hasMedia = $derived(mediaPath.trim() !== '')
 
-  let confirmDelete = -1
-  let namesTick = 0
-  let paneScroll: HTMLElement
-  let query = ''
+  let confirmDelete = $state(-1)
+  let namesTick = $state(0)
+  let paneScroll: HTMLElement | undefined = $state()
+  let query = $state('')
 
   function nameKey(name: string): string {
     return name.trim().toLowerCase()
@@ -63,8 +75,8 @@
     return dup
   }
 
-  $: duplicateNames = collectDuplicateNames(rows, namesTick)
-  $: hasDuplicateNames = duplicateNames.size > 0
+  let duplicateNames = $derived(collectDuplicateNames(rows, namesTick))
+  let hasDuplicateNames = $derived(duplicateNames.size > 0)
 
   async function save(): Promise<void> {
     if (hasDuplicateNames) {
@@ -179,9 +191,9 @@
     closeConfirm()
   }
 
-  $: visibleRows = rows
+  let visibleRows = $derived(rows
     .map((row, i) => ({ row, i }))
-    .filter(({ row }) => rowMatches(row, query))
+    .filter(({ row }) => rowMatches(row, query)))
 
   function playableIndexes(list: CommandFields[]): number[] {
     const out: number[] = []
@@ -193,14 +205,14 @@
     return out
   }
 
-  $: playable = playableIndexes(rows)
-  $: canPreview = canTest && alertsEnabled
-  $: canPlayRandom = canPreview && playable.length > 0
-  $: previewTitle = !alertsEnabled
+  let playable = $derived(playableIndexes(rows))
+  let canPreview = $derived(canTest && alertsEnabled)
+  let canPlayRandom = $derived(canPreview && playable.length > 0)
+  let previewTitle = $derived(!alertsEnabled
     ? 'Alerts are off in Configuration'
     : !canTest
       ? 'OBS overlay is offline'
-      : ''
+      : '')
 
   function prefixedLines(list: CommandFields[], prefix: string, tick: number): string[] {
     void tick
@@ -216,7 +228,7 @@
     return lines
   }
 
-  $: copyLines = prefixedLines(rows, token, namesTick)
+  let copyLines = $derived(prefixedLines(rows, token, namesTick))
 
   async function exportCommands(): Promise<void> {
     exporting = true
@@ -361,12 +373,12 @@
     }
   }
 
-  $: busy = loading || saving || exporting || importing
-  $: saveTitle = hasDuplicateNames
+  let busy = $derived(loading || saving || exporting || importing)
+  let saveTitle = $derived(hasDuplicateNames
     ? 'Fix duplicate command names before saving'
     : saving
       ? 'Saving…'
-      : 'Save YAML'
+      : 'Save YAML')
 </script>
 
 <div class="pane-dock">
@@ -398,8 +410,8 @@
         {:else}
           <div class="sort-row">
             <span>Sort by</span>
-            <button class="btn btn-small" disabled={loading || saving} type="button" on:click={() => sortBy('name')}>Command</button>
-            <button class="btn btn-small" disabled={loading || saving} type="button" on:click={() => sortBy('file')}>Filename</button>
+            <button class="btn btn-small" disabled={loading || saving} type="button" onclick={() => sortBy('name')}>Command</button>
+            <button class="btn btn-small" disabled={loading || saving} type="button" onclick={() => sortBy('file')}>Filename</button>
             <CommandSearch bind:value={query} onChange={onSearch} onClear={clearSearch} />
           </div>
           {#if visibleRows.length === 0}
@@ -408,7 +420,7 @@
             <div class="command-list">
               {#each visibleRows as { row, i } (i)}
                 <CommandRow
-                  {row}
+                  bind:row={rows[i]}
                   duplicate={duplicateNames.has(nameKey(row.name))}
                   {hasMedia}
                   confirmDelete={confirmDelete === i}
@@ -430,29 +442,29 @@
   </div>
   <div class="pane-footer">
     <div class="actions command-footer">
-      <IconButton name="plus" label="Add command" disabled={loading || !path} on:click={addAndFocus} />
-      <IconButton name="reload" label="Reload" disabled={busy || !path} on:click={() => void load()} />
+      <IconButton name="plus" label="Add command" disabled={loading || !path} onclick={addAndFocus} />
+      <IconButton name="reload" label="Reload" disabled={busy || !path} onclick={() => void load()} />
       <IconButton
         name="save"
         primary
         label={saving ? 'Saving…' : 'Save YAML'}
         title={saveTitle}
         disabled={busy || hasDuplicateNames || !path}
-        on:click={save}
+        onclick={save}
       />
       <IconButton
         name="export"
         label={exporting ? 'Exporting…' : 'Export'}
         title={exporting ? 'Exporting…' : 'Export the saved commands and the media files they use'}
         disabled={busy || !path}
-        on:click={() => void exportCommands()}
+        onclick={() => void exportCommands()}
       />
       <IconButton
         name="import"
         label={importing ? 'Importing…' : 'Import'}
         title={importing ? 'Importing…' : 'Import a zip of commands and the media files they use'}
         disabled={busy}
-        on:click={() => void importCommands()}
+        onclick={() => void importCommands()}
       />
       <div class="command-footer-end">
         <IconButton
@@ -460,14 +472,14 @@
           label="Play random"
           title={previewTitle || (playable.length ? 'Play a random command on the OBS overlay' : 'Add a command with a file')}
           disabled={loading || !canPlayRandom}
-          on:click={playRandom}
+          onclick={playRandom}
         />
         <IconButton
           name="copy"
           label="Copy commands"
           title={copyLines.length ? 'Copy each command with the token, one per line' : 'Add a command name first'}
           disabled={loading || copyLines.length === 0}
-          on:click={() => void copyCommands()}
+          onclick={() => void copyCommands()}
         />
       </div>
     </div>

@@ -46,6 +46,8 @@ function startVite(port) {
     cwd: frontend,
     stdio: ['ignore', 'pipe', 'pipe'],
     env: { ...process.env, BROWSER: 'none' },
+    // Own process group, so the kill below also stops vite under npx.
+    detached: true,
   })
   let output = ''
   child.stdout.on('data', (b) => {
@@ -125,7 +127,7 @@ async function main() {
   } finally {
     await browser.close().catch(() => {})
     if (vite.child) {
-      vite.child.kill('SIGKILL')
+      process.kill(-vite.child.pid, 'SIGKILL')
     }
   }
   writeGif(pngPaths, gifPath)

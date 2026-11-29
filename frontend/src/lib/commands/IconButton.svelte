@@ -2,11 +2,23 @@
   import Icon from './Icon.svelte'
   import type { IconName } from './types'
 
-  export let name: IconName
-  export let label: string
-  export let title = ''
-  export let disabled = false
-  export let primary = false
+  interface Props {
+    name: IconName;
+    label: string;
+    title?: string;
+    disabled?: boolean;
+    primary?: boolean;
+    onclick?: (ev: MouseEvent) => void;
+  }
+
+  let {
+    name,
+    label,
+    title = '',
+    disabled = false,
+    primary = false,
+    onclick
+  }: Props = $props();
 </script>
 
 <button
@@ -16,7 +28,7 @@
   aria-label={label}
   title={title || label}
   type="button"
-  on:click
+  {onclick}
 >
   <Icon {name} />
 </button>

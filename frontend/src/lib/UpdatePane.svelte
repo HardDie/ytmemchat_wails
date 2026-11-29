@@ -1,27 +1,41 @@
 <script lang="ts">
   import type { update } from '../../wailsjs/go/models'
 
-  export let current: string
-  export let status: update.Status | null
-  export let busy: boolean
-  export let downloaded: boolean
-  export let progress: { done: number; total: number } | null = null
-  export let onCheck: () => Promise<void>
-  export let onDownload: () => Promise<void>
-  export let onApply: () => Promise<void>
-  export let onOpen: () => void
+  interface Props {
+    current: string;
+    status: update.Status | null;
+    busy: boolean;
+    downloaded: boolean;
+    progress?: { done: number; total: number } | null;
+    onCheck: () => Promise<void>;
+    onDownload: () => Promise<void>;
+    onApply: () => Promise<void>;
+    onOpen: () => void;
+  }
 
-  $: latest = status ? status.latest : ''
-  $: canDownload = !!(status && status.asset) && !busy
-  $: known = !!progress && progress.total > 0
-  $: percent = progress && known ? Math.min(100, Math.floor((progress.done / progress.total) * 100)) : 0
-  $: verifying = known && !!progress && progress.done >= progress.total
+  let {
+    current,
+    status,
+    busy,
+    downloaded,
+    progress = null,
+    onCheck,
+    onDownload,
+    onApply,
+    onOpen
+  }: Props = $props();
+
+  let latest = $derived(status ? status.latest : '')
+  let canDownload = $derived(!!(status && status.asset) && !busy)
+  let known = $derived(!!progress && progress.total > 0)
+  let percent = $derived(progress && known ? Math.min(100, Math.floor((progress.done / progress.total) * 100)) : 0)
+  let verifying = $derived(known && !!progress && progress.done >= progress.total)
 
   function mb(n: number): string {
     return (n / (1 << 20)).toFixed(1)
   }
 
-  $: canApply = downloaded && !!(status && status.canInstall) && !busy
+  let canApply = $derived(downloaded && !!(status && status.canInstall) && !busy)
 </script>
 
 <p class="lead">Checks GitHub Releases for a tagged build. Download verifies SHA-256. Install quits this window and replaces the app on disk.</p>
@@ -72,16 +86,16 @@
     <p class="err">This folder is not writable. Download the zip from GitHub and replace the app yourself.</p>
   {/if}
   <div class="actions">
-    <button class="btn btn-primary" disabled={busy} type="button" on:click={() => void onCheck()}>
+    <button class="btn btn-primary" disabled={busy} type="button" onclick={() => void onCheck()}>
       {busy ? 'Working…' : 'Check'}
     </button>
-    <button class="btn" disabled={!canDownload} type="button" on:click={() => void onDownload()}>
+    <button class="btn" disabled={!canDownload} type="button" onclick={() => void onDownload()}>
       Download
     </button>
-    <button class="btn" disabled={!canApply} type="button" on:click={() => void onApply()}>
+    <button class="btn" disabled={!canApply} type="button" onclick={() => void onApply()}>
       Quit and install
     </button>
-    <button class="btn" type="button" on:click={onOpen}>
+    <button class="btn" type="button" onclick={onOpen}>
       Open GitHub
     </button>
   </div>

@@ -1,11 +1,15 @@
 <script lang="ts">
   import Icon from './Icon.svelte'
 
-  export let value = ''
-  export let onChange: (value: string) => void = () => {}
-  export let onClear: () => void = () => {}
+  interface Props {
+    value?: string;
+    onChange?: (value: string) => void;
+    onClear?: () => void;
+  }
 
-  let input: HTMLInputElement
+  let { value = $bindable(''), onChange = () => {}, onClear = () => {} }: Props = $props();
+
+  let input: HTMLInputElement | undefined = $state()
 
   function onInput(ev: Event): void {
     const next = (ev.currentTarget as HTMLInputElement).value
@@ -28,10 +32,10 @@
     spellcheck="false"
     type="text"
     {value}
-    on:input={onInput}
+    oninput={onInput}
   />
   {#if value}
-    <button class="command-search-clear" type="button" aria-label="Clear search" title="Clear" on:click={clear}>
+    <button class="command-search-clear" type="button" aria-label="Clear search" title="Clear" onclick={clear}>
       <Icon name="close" size={12} />
     </button>
   {/if}

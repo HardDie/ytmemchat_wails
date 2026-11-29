@@ -3,29 +3,46 @@
   import Icon from './Icon.svelte'
   import type { CommandFields } from './types'
 
-  export let row: CommandFields
-  export let duplicate = false
-  export let hasMedia = false
-  export let confirmDelete = false
-  export let canPreview = false
-  export let previewTitle = ''
-  export let onName: () => void = () => {}
-  export let onPick: () => void = () => {}
-  export let onPlay: () => void = () => {}
-  export let onRequestDelete: () => void = () => {}
-  export let onCancelDelete: () => void = () => {}
-  export let onConfirmDelete: () => void = () => {}
+  interface Props {
+    row: CommandFields;
+    duplicate?: boolean;
+    hasMedia?: boolean;
+    confirmDelete?: boolean;
+    canPreview?: boolean;
+    previewTitle?: string;
+    onName?: () => void;
+    onPick?: () => void;
+    onPlay?: () => void;
+    onRequestDelete?: () => void;
+    onCancelDelete?: () => void;
+    onConfirmDelete?: () => void;
+  }
+
+  let {
+    row = $bindable(),
+    duplicate = false,
+    hasMedia = false,
+    confirmDelete = false,
+    canPreview = false,
+    previewTitle = '',
+    onName = () => {},
+    onPick = () => {},
+    onPlay = () => {},
+    onRequestDelete = () => {},
+    onCancelDelete = () => {},
+    onConfirmDelete = () => {}
+  }: Props = $props();
 
   function onNameInput(ev: Event): void {
     row.name = (ev.currentTarget as HTMLInputElement).value
     onName()
   }
 
-  $: fileTitle = hasMedia ? 'Choose a file with the folder button' : 'Set a media folder in Configuration'
-  $: pickTitle = hasMedia ? 'Choose a file inside the media folder' : 'Set a media folder in Configuration'
-  $: deleteLabel = row.name.trim() ? `“${row.name.trim()}”` : 'this command'
-  $: canPlay = canPreview && row.file.trim() !== ''
-  $: playTitle = previewTitle || (row.file.trim() ? 'Play this command on the OBS overlay' : 'Choose a file first')
+  let fileTitle = $derived(hasMedia ? 'Choose a file with the folder button' : 'Set a media folder in Configuration')
+  let pickTitle = $derived(hasMedia ? 'Choose a file inside the media folder' : 'Set a media folder in Configuration')
+  let deleteLabel = $derived(row.name.trim() ? `“${row.name.trim()}”` : 'this command')
+  let canPlay = $derived(canPreview && row.file.trim() !== '')
+  let playTitle = $derived(previewTitle || (row.file.trim() ? 'Play this command on the OBS overlay' : 'Choose a file first'))
 </script>
 
 <div class="command-row">
@@ -40,7 +57,7 @@
         placeholder="jump"
         spellcheck="false"
         type="text"
-        on:input={onNameInput}
+        oninput={onNameInput}
       />
       {#if duplicate}
         <span class="name-error">This command already exists</span>
@@ -64,7 +81,7 @@
           title={pickTitle}
           type="button"
           aria-label="Choose file"
-          on:click={onPick}
+          onclick={onPick}
         >
           <Icon name="folder" size={14} />
         </button>
@@ -81,7 +98,7 @@
         type="button"
         aria-label="Play"
         title={playTitle}
-        on:click={onPlay}
+        onclick={onPlay}
       >
         <Icon name="play" size={13} />
       </button>
@@ -92,15 +109,15 @@
         aria-label={confirmDelete ? 'Cancel delete' : 'Delete'}
         aria-expanded={confirmDelete}
         title={confirmDelete ? 'Cancel delete' : 'Delete'}
-        on:click={onRequestDelete}
+        onclick={onRequestDelete}
       >
         <Icon name="trash" size={14} />
       </button>
       {#if confirmDelete}
         <div class="command-confirm" role="dialog" aria-label="Delete command">
           <p>Delete {deleteLabel}?</p>
-          <button type="button" on:click={onCancelDelete}>Cancel</button>
-          <button class="confirm-danger" type="button" on:click={onConfirmDelete}>Delete</button>
+          <button type="button" onclick={onCancelDelete}>Cancel</button>
+          <button class="confirm-danger" type="button" onclick={onConfirmDelete}>Delete</button>
         </div>
       {/if}
     </div>

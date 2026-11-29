@@ -1,3 +1,4 @@
+import { mount } from 'svelte'
 import './style.css'
 
 async function boot(): Promise<void> {
@@ -9,7 +10,7 @@ async function boot(): Promise<void> {
   if (!target) {
     throw new Error('#app missing')
   }
-  new App({ target })
+  mount(App, { target })
 }
 
 void boot()

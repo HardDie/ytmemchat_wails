@@ -1,8 +1,12 @@
 <script lang="ts">
   import type { IconName } from './types'
 
-  export let name: IconName
-  export let size = 16
+  interface Props {
+    name: IconName;
+    size?: number;
+  }
+
+  let { name, size = 16 }: Props = $props();
 </script>
 
 <svg viewBox="0 0 16 16" width={size} height={size} aria-hidden="true">

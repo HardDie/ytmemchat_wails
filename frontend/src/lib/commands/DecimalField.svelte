@@ -1,9 +1,13 @@
 <script lang="ts">
   import { clampDecimal } from './decimal'
 
-  export let label: string
-  export let value = ''
-  export let placeholder = 'omit'
+  interface Props {
+    label: string;
+    value?: string;
+    placeholder?: string;
+  }
+
+  let { label, value = $bindable(''), placeholder = 'omit' }: Props = $props();
 
   function setDecimal(el: HTMLInputElement, next: string): void {
     const v = clampDecimal(next)
@@ -66,8 +70,8 @@
     spellcheck="false"
     type="text"
     {value}
-    on:keydown={onKey}
-    on:beforeinput={onBefore}
-    on:input={onInput}
+    onkeydown={onKey}
+    onbeforeinput={onBefore}
+    oninput={onInput}
   />
 </label>

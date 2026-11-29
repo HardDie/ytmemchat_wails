@@ -1,60 +1,86 @@
 <script lang="ts">
   import type { home } from '../../wailsjs/go/models'
 
-  export let run: home.RunStatus | null
-  export let obs: home.OBSStatus | null
-  export let streamId: string
-  export let apiKey: string
-  export let starting: boolean
-  export let lookingUp: boolean
-  export let onStart: () => Promise<void>
-  export let onStop: () => Promise<void>
-  export let onInterrupt: () => Promise<void>
-  export let onLookup: () => Promise<void>
-  export let onCopyChat: () => void
-  export let onCopyOverlay: () => void
-  export let chatUrl: string
-  export let chatThemes: home.ChatTheme[]
-  export let chatTheme: string
-  export let onChatTheme: (name: string) => Promise<void>
-  export let onRefreshThemes: () => Promise<void>
-  export let onOpenThemes: () => Promise<void>
-  export let interruptHotkeyEnabled: boolean
-  export let interruptHotkeyChord: string
-  export let interruptHotkeyError: string
+  interface Props {
+    run: home.RunStatus | null;
+    obs: home.OBSStatus | null;
+    streamId: string;
+    apiKey: string;
+    starting: boolean;
+    lookingUp: boolean;
+    onStart: () => Promise<void>;
+    onStop: () => Promise<void>;
+    onInterrupt: () => Promise<void>;
+    onLookup: () => Promise<void>;
+    onCopyChat: () => void;
+    onCopyOverlay: () => void;
+    chatUrl: string;
+    chatThemes: home.ChatTheme[];
+    chatTheme: string;
+    onChatTheme: (name: string) => Promise<void>;
+    onRefreshThemes: () => Promise<void>;
+    onOpenThemes: () => Promise<void>;
+    interruptHotkeyEnabled: boolean;
+    interruptHotkeyChord: string;
+    interruptHotkeyError: string;
+  }
 
-  $: hasApiKey = apiKey.trim() !== ''
-  $: lookupDisabled = lookingUp || !hasApiKey
-  $: lookupHint = hasApiKey
+  let {
+    run,
+    obs,
+    streamId,
+    apiKey,
+    starting,
+    lookingUp,
+    onStart,
+    onStop,
+    onInterrupt,
+    onLookup,
+    onCopyChat,
+    onCopyOverlay,
+    chatUrl,
+    chatThemes,
+    chatTheme,
+    onChatTheme,
+    onRefreshThemes,
+    onOpenThemes,
+    interruptHotkeyEnabled,
+    interruptHotkeyChord,
+    interruptHotkeyError
+  }: Props = $props();
+
+  let hasApiKey = $derived(apiKey.trim() !== '')
+  let lookupDisabled = $derived(lookingUp || !hasApiKey)
+  let lookupHint = $derived(hasApiKey
     ? 'Finds the current live stream, or the next upcoming one. Skips finished videos.'
-    : 'Find latest needs a YouTube API key. Set it in Configuration.'
+    : 'Find latest needs a YouTube API key. Set it in Configuration.')
 
-  $: youtubeLabel = !run
+  let youtubeLabel = $derived(!run
     ? 'Unknown'
     : run.connecting
       ? 'Connecting'
       : run.running
         ? 'Connected'
-        : 'Stopped'
+        : 'Stopped')
 
-  $: youtubeBadge = !run
+  let youtubeBadge = $derived(!run
     ? ''
     : run.connecting
       ? 'badge-warn'
       : run.running
         ? 'badge-ok'
-        : ''
+        : '')
 
-  $: youtubeDetail = run && run.running
+  let youtubeDetail = $derived(run && run.running
     ? (run.usingApiKey ? 'YouTube Data API v3' : 'No API key')
-    : 'Start uses the stream ID saved in Configuration.'
+    : 'Start uses the stream ID saved in Configuration.')
 
-  $: quotaUnits = run && run.quotaUnits ? run.quotaUnits : 0
-  $: quotaUnitsLimit = run && run.quotaUnitsLimit ? run.quotaUnitsLimit : 10000
-  $: quotaSearch = run && run.quotaSearch ? run.quotaSearch : 0
-  $: quotaSearchLimit = run && run.quotaSearchLimit ? run.quotaSearchLimit : 100
-  $: quotaRemaining = Math.max(0, quotaUnitsLimit - quotaUnits)
-  $: quotaClass = quotaRemaining === 0 ? 'quota-danger' : quotaRemaining < 3600 ? 'quota-warn' : ''
+  let quotaUnits = $derived(run && run.quotaUnits ? run.quotaUnits : 0)
+  let quotaUnitsLimit = $derived(run && run.quotaUnitsLimit ? run.quotaUnitsLimit : 10000)
+  let quotaSearch = $derived(run && run.quotaSearch ? run.quotaSearch : 0)
+  let quotaSearchLimit = $derived(run && run.quotaSearchLimit ? run.quotaSearchLimit : 100)
+  let quotaRemaining = $derived(Math.max(0, quotaUnitsLimit - quotaUnits))
+  let quotaClass = $derived(quotaRemaining === 0 ? 'quota-danger' : quotaRemaining < 3600 ? 'quota-warn' : '')
 
   function themeLabel(t: home.ChatTheme): string {
     if (t.user && t.builtin) return `${t.name} · user override`
@@ -86,7 +112,7 @@
     <p class="err">{run.error}</p>
   {/if}
   <div class="actions">
-    <button class="btn btn-primary" disabled={starting || (run && (run.running || run.connecting))} type="button" on:click={onStart}>
+    <button class="btn btn-primary" disabled={starting || (run && (run.running || run.connecting))} type="button" onclick={onStart}>
       {run && run.connecting ? 'Connecting…' : 'Start'}
     </button>
     <button
@@ -94,11 +120,11 @@
       disabled={lookupDisabled}
       title={hasApiKey ? 'Find the current live or upcoming stream' : 'A YouTube API key is required'}
       type="button"
-      on:click={onLookup}
+      onclick={onLookup}
     >
       {lookingUp ? 'Finding…' : 'Find latest'}
     </button>
-    <button class="btn" disabled={!run || (!run.running && !run.connecting)} type="button" on:click={onStop}>
+    <button class="btn" disabled={!run || (!run.running && !run.connecting)} type="button" onclick={onStop}>
       Stop
     </button>
   </div>
@@ -112,7 +138,7 @@
   </header>
   <p class="hint">Stops the line that is playing. Lines already waiting still play. Meme alerts keep going.</p>
   <div class="actions">
-    <button class="btn" disabled={!obs || !obs.listening} type="button" on:click={onInterrupt}>
+    <button class="btn" disabled={!obs || !obs.listening} type="button" onclick={onInterrupt}>
       Interrupt speech
     </button>
   </div>
@@ -139,23 +165,23 @@
     <p class="url-row">
       <span>Chat</span>
       <code>{chatUrl || obs.chatUrl}</code>
-      <button class="btn btn-small" type="button" on:click={onCopyChat}>Copy</button>
+      <button class="btn btn-small" type="button" onclick={onCopyChat}>Copy</button>
     </p>
     <div class="theme-row">
       <span>Theme</span>
-      <select aria-label="Chat theme" value={chatTheme} on:change={(e) => onChatTheme(e.currentTarget.value)}>
+      <select aria-label="Chat theme" value={chatTheme} onchange={(e) => onChatTheme(e.currentTarget.value)}>
         {#each chatThemes as t}
           <option value={t.name}>{themeLabel(t)}</option>
         {/each}
       </select>
-      <button class="btn btn-small" title="Read the themes folder again" type="button" on:click={onRefreshThemes}>Refresh</button>
-      <button class="btn btn-small" title="Open the user themes folder" type="button" on:click={onOpenThemes}>Open themes folder</button>
+      <button class="btn btn-small" title="Read the themes folder again" type="button" onclick={onRefreshThemes}>Refresh</button>
+      <button class="btn btn-small" title="Open the user themes folder" type="button" onclick={onOpenThemes}>Open themes folder</button>
     </div>
     <p class="hint">The theme is saved. It only changes the copied Chat URL.</p>
     <p class="url-row">
       <span>Overlay</span>
       <code>{obs.overlayUrl}</code>
-      <button class="btn btn-small" type="button" on:click={onCopyOverlay}>Copy</button>
+      <button class="btn btn-small" type="button" onclick={onCopyOverlay}>Copy</button>
     </p>
     <p class="hint">Do not use the index URL as an OBS source: <code>{obs.indexUrl}</code></p>
   </section>

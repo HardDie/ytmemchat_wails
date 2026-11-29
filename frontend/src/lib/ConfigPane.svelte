@@ -3,37 +3,66 @@
   import { GetTTSVoices } from '../../wailsjs/go/configuration/Configuration.js'
   import type { configuration } from '../../wailsjs/go/models'
 
-  export let streamId: string
-  export let apiKey: string
-  export let port: string
-  export let listenLan: boolean
-  export let ttsEnabled: boolean
-  export let ttsVoiceName: string
-  export let alertsEnabled: boolean
-  export let alertsToken: string
-  export let alertsMediaPath: string
-  export let alertsCommandsFilePath: string
-  export let alertsCommandsFileCustom: boolean
-  export let webhookEnabled: boolean
-  export let interruptHotkeyEnabled: boolean
-  export let interruptHotkeyChord: string
-  export let interruptHotkeyError: string
-  export let apiKeyInKeychain: boolean
-  export let debug: boolean
-  export let saving: boolean
-  export let configPath: string
-  export let onSave: () => Promise<void>
-  export let onLookup: () => Promise<void>
-  export let lookingUp: boolean
-  export let onPickYaml: () => Promise<void>
-  export let onPickMedia: () => Promise<void>
+  interface Props {
+    streamId: string;
+    apiKey: string;
+    port: string;
+    listenLan: boolean;
+    ttsEnabled: boolean;
+    ttsVoiceName: string;
+    alertsEnabled: boolean;
+    alertsToken: string;
+    alertsMediaPath: string;
+    alertsCommandsFilePath: string;
+    alertsCommandsFileCustom: boolean;
+    webhookEnabled: boolean;
+    interruptHotkeyEnabled: boolean;
+    interruptHotkeyChord: string;
+    interruptHotkeyError: string;
+    apiKeyInKeychain: boolean;
+    debug: boolean;
+    saving: boolean;
+    configPath: string;
+    onSave: () => Promise<void>;
+    onLookup: () => Promise<void>;
+    lookingUp: boolean;
+    onPickYaml: () => Promise<void>;
+    onPickMedia: () => Promise<void>;
+  }
 
-  let voices: configuration.TTSVoice[] = []
-  let recording = false
+  let {
+    streamId = $bindable(),
+    apiKey = $bindable(),
+    port = $bindable(),
+    listenLan = $bindable(),
+    ttsEnabled = $bindable(),
+    ttsVoiceName = $bindable(),
+    alertsEnabled = $bindable(),
+    alertsToken = $bindable(),
+    alertsMediaPath = $bindable(),
+    alertsCommandsFilePath = $bindable(),
+    alertsCommandsFileCustom = $bindable(),
+    webhookEnabled = $bindable(),
+    interruptHotkeyEnabled = $bindable(),
+    interruptHotkeyChord = $bindable(),
+    interruptHotkeyError,
+    apiKeyInKeychain,
+    debug = $bindable(),
+    saving,
+    configPath,
+    onSave,
+    onLookup,
+    lookingUp,
+    onPickYaml,
+    onPickMedia
+  }: Props = $props();
 
-  $: selected = voices.find((v) => v.name === ttsVoiceName)
-  $: hasApiKey = apiKey.trim() !== ''
-  $: lookupDisabled = lookingUp || !hasApiKey
+  let voices: configuration.TTSVoice[] = $state([])
+  let recording = $state(false)
+
+  let selected = $derived(voices.find((v) => v.name === ttsVoiceName))
+  let hasApiKey = $derived(apiKey.trim() !== '')
+  let lookupDisabled = $derived(lookingUp || !hasApiKey)
 
   function voiceLabel(v: configuration.TTSVoice): string {
     const bits = [v.name]
@@ -164,7 +193,7 @@
         disabled={lookupDisabled}
         title={hasApiKey ? 'Find the current live or upcoming stream' : 'A YouTube API key is required'}
         type="button"
-        on:click={onLookup}
+        onclick={onLookup}
       >
         {lookingUp ? 'Finding…' : 'Find latest'}
       </button>
@@ -221,7 +250,7 @@
       Media folder
       <span class="path-row">
         <input readonly autocomplete="off" bind:value={alertsMediaPath} spellcheck="false" title="Choose a folder with Browse" type="text" />
-        <button class="btn btn-small" type="button" on:click={onPickMedia}>Browse</button>
+        <button class="btn btn-small" type="button" onclick={onPickMedia}>Browse</button>
       </span>
     </label>
     <p class="hint">The overlay loads these files from <code>/obs/media/</code>. Saving the first command creates <code>commands.yaml</code> here.</p>
@@ -234,7 +263,7 @@
         commands.yaml
         <span class="path-row">
           <input readonly autocomplete="off" bind:value={alertsCommandsFilePath} spellcheck="false" title="Choose a file with Browse" type="text" />
-          <button class="btn btn-small" type="button" on:click={onPickYaml}>Browse</button>
+          <button class="btn btn-small" type="button" onclick={onPickYaml}>Browse</button>
         </span>
       </label>
       <p class="hint">After you save this path, edit the commands in the Commands pane. Start fails if the file is missing.</p>
@@ -305,8 +334,8 @@
           type="text"
           value={recording ? 'Press a shortcut…' : interruptHotkeyChord}
         />
-        <button class="btn btn-small" type="button" on:click={startRecord}>Set</button>
-        <button class="btn btn-small" type="button" on:click={() => { stopRecord(); interruptHotkeyChord = 'Ctrl+Shift+I' }}>Default</button>
+        <button class="btn btn-small" type="button" onclick={startRecord}>Set</button>
+        <button class="btn btn-small" type="button" onclick={() => { stopRecord(); interruptHotkeyChord = 'Ctrl+Shift+I' }}>Default</button>
       </span>
     </label>
     <p class="hint">
@@ -346,7 +375,7 @@
 </div>
 <div class="pane-footer">
   <div class="actions">
-    <button class="btn btn-primary" disabled={saving} type="button" on:click={onSave}>
+    <button class="btn btn-primary" disabled={saving} type="button" onclick={onSave}>
       {saving ? 'Saving…' : 'Save changes'}
     </button>
   </div>
