@@ -99,3 +99,7 @@ go test -count=1 -tags=integration -run TestName ./internal/tts
  3. `make version` writes the last tag into `wails.json` `productVersion`.
  4. `make dev` and `make build` run it first.
  5. Linux builds need `-tags webkit2_41` on webkit2gtk-4.1 systems. The Makefile adds it.
+
+12. Commits
+ 1. Never add a `Co-Authored-By` line to commit messages.
+ 2. Never name Claude in commit messages or PR descriptions.
