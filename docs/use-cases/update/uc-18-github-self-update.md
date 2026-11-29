@@ -20,6 +20,9 @@
 * **Checksum mismatch:** Download fails; the file is discarded.
 * **Install dir not writable:** show GitHub link; do not Apply.
 * **No releases yet:** Check returns an HTTP error.
+* **Download in progress:** a bar shows percent and MB received.
+  * Unknown size shows MB only, with a pulsing bar.
+  * After the last byte it reads "Verifying SHA-256…".
 
 ## Postconditions
 

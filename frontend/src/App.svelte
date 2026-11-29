@@ -75,6 +75,7 @@
   let updateStatus: updateModels.Status | null = null
   let updateBusy = false
   let updateDownloaded = false
+  let updateProgress: { done: number; total: number } | null = null
 
   let notices: Notice[] = []
   let noticeSeq = 0
@@ -171,6 +172,9 @@
   onMount(async () => {
     EventsOn('pipeline', (s: home.RunStatus) => {
       run = s
+    })
+    EventsOn('update:progress', (p: { done: number; total: number }) => {
+      updateProgress = p
     })
     const quotaTick = window.setInterval(() => {
       GetRunStatus()
@@ -296,6 +300,8 @@
 
   async function downloadUpdate(): Promise<void> {
     updateBusy = true
+    updateDownloaded = false
+    updateProgress = { done: 0, total: -1 }
     try {
       await DownloadUpdate()
       updateDownloaded = true
@@ -304,6 +310,7 @@
       notify(String(e), 'err')
     } finally {
       updateBusy = false
+      updateProgress = null
     }
   }
 
@@ -444,7 +451,7 @@
       {:else if page === 'test'}
         <TestPane bind:testMessage {obs} onSend={sendTest} onFlush={flushChat} />
       {:else if page === 'update'}
-        <UpdatePane current={appVersion} status={updateStatus} busy={updateBusy} downloaded={updateDownloaded} onCheck={checkUpdate} onDownload={downloadUpdate} onApply={applyUpdate} onOpen={openReleases} />
+        <UpdatePane current={appVersion} status={updateStatus} busy={updateBusy} downloaded={updateDownloaded} progress={updateProgress} onCheck={checkUpdate} onDownload={downloadUpdate} onApply={applyUpdate} onOpen={openReleases} />
       {:else}
         <HomePane {run} {obs} {streamId} {apiKey} {starting} {lookingUp} interruptHotkeyEnabled={interruptHotkeyEnabled} interruptHotkeyChord={interruptHotkeyChord} interruptHotkeyError={interruptHotkeyError} onStart={start} onStop={stop} onInterrupt={interruptTTS} onLookup={lookupLatest} onCopyChat={copyChat} onCopyOverlay={copyOverlay} {chatUrl} {chatThemes} {chatTheme} onChatTheme={pickChatTheme} onRefreshThemes={refreshThemes} onOpenThemes={openThemesFolder} />
       {/if}

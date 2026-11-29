@@ -322,6 +322,11 @@ Idiomatic pattern:
        9. `GetChatTheme` returns the saved theme resolved in Go (`default` if missing).
        10. `SetChatTheme` validates the name and saves only `chat.theme`.
        11. **Refresh** calls `GetChatThemes` and `GetChatTheme` again.
+   37. Update download progress.
+       1. `pkg/update` `Client.Progress` gets bytes done and total (`-1` if unknown).
+       2. The binding emits Wails event `update:progress` with `{done, total}`.
+       3. It sends at most one event per 100 ms, plus the first and the last.
+       4. The Update pane shows a bar with percent and MB.
 7. **What belongs here**
    1. Stream ID (required to Start).
    2. Optional YouTube API key.

@@ -161,3 +161,13 @@ func (a *App) NotifyRun() {
 	defer a.mu.Unlock()
 	a.emitRunLocked()
 }
+
+// Emit sends a Wails event to the window. It is a no-op before startup.
+func (a *App) Emit(name string, data any) {
+	a.mu.Lock()
+	fn := a.emit
+	a.mu.Unlock()
+	if fn != nil {
+		fn(name, data)
+	}
+}

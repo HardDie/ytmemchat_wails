@@ -86,7 +86,12 @@ func (c *Client) getFile(url, dest string) error {
 	if err != nil {
 		return err
 	}
-	n, err := io.Copy(f, io.LimitReader(res.Body, maxAssetBytes+1))
+	var w io.Writer = f
+	if c.Progress != nil {
+		w = &progressWriter{w: f, total: res.ContentLength, fn: c.Progress}
+		c.Progress(0, res.ContentLength)
+	}
+	n, err := io.Copy(w, io.LimitReader(res.Body, maxAssetBytes+1))
 	closeErr := f.Close()
 	if err != nil {
 		return err
@@ -99,6 +104,21 @@ func (c *Client) getFile(url, dest string) error {
 		return fmt.Errorf("update: archive too large")
 	}
 	return nil
+}
+
+// progressWriter counts bytes written and reports them.
+type progressWriter struct {
+	w     io.Writer
+	done  int64
+	total int64
+	fn    func(done, total int64)
+}
+
+func (p *progressWriter) Write(b []byte) (int, error) {
+	n, err := p.w.Write(b)
+	p.done += int64(n)
+	p.fn(p.done, p.total)
+	return n, err
 }
 
 func fileSHA256(path string) (string, error) {

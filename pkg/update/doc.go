@@ -87,6 +87,10 @@ type Client struct {
 	TempDir string
 	// Start launches the install helper. Nil starts it detached.
 	Start func(name string, args ...string) error
+	// Progress reports archive bytes during Download.
+	// Total is -1 when the server sends no length.
+	// Nil skips reporting.
+	Progress func(done, total int64)
 
 	last     Status
 	assetURL string

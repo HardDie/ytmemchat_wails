@@ -105,8 +105,15 @@ func TestCheckDownload_ok(t *testing.T) {
 	if !st.Newer || st.Latest != "v1.2.0" || st.Asset != asset || !st.CanInstall {
 		t.Fatalf("%+v", st)
 	}
+	var last, total int64 = -2, -2
+	c.Progress = func(done, size int64) {
+		last, total = done, size
+	}
 	if err := c.Download(); err != nil {
 		t.Fatal(err)
+	}
+	if n := int64(len(zipBytes)); last != n || total != n {
+		t.Fatalf("progress %d/%d, want %d", last, total, n)
 	}
 	var started []string
 	c.Start = func(name string, args ...string) error {
