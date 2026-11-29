@@ -20,6 +20,9 @@
 * **Badges:** JSON includes `isModerator` and `isOwner`. `NewChatEvent` leaves them false.
 * **GET `/`:** index lists the two OBS URLs; it is not an OBS source.
 * **Process exit:** `NotifyAppClosed` then close. Pages show that ytmemchat closed and keep retrying the socket.
+* **1c. `?theme=<name>`:** the page links that theme CSS server side. See [UC-24](uc-24-chat-theme.md).
+* **1d. Unknown or invalid `theme`:** the page links `default`.
+* **1e. `?textColor=`:** removed and ignored; the theme sets text color.
 
 ## Postconditions
 

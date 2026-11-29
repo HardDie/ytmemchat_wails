@@ -165,4 +165,4 @@ Typical locations:
 
 The file mode is `0600`. Only your user can read it. The API key is in this file when the OS keychain is not used.
 
-The same folder holds `themes/` and `fonts/` for your own chat themes. The app creates them on start.
+The same folder holds `themes/` and `fonts/` for your own chat themes. The app creates them on start. See [Chat themes](Chat-themes).

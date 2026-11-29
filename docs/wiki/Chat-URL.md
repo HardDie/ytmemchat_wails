@@ -16,10 +16,10 @@ Add query parameters after `?`, joined with `&`. Restart or refresh the Browser 
 
 | Parameter | Default | Values | What it changes |
 |---|---|---|---|
-| `transparent` | off (dark `#18181b` page background) | `1` or `true` | Makes the page background transparent so gameplay shows through. Message rows still have a light frosted panel. |
-| `fontSize` | `16px` | A CSS size **with a unit**, for example `20px` or `1.25rem` | Message text size (author name and body). Avatars stay 32px. |
+| `transparent` | off (dark `#18181b` page background) | `1` or `true` | Makes the page background transparent so gameplay shows through. In `default`, message rows still have a light frosted panel. |
+| `fontSize` | the theme size (`16px` in `default`) | A CSS size **with a unit**, for example `20px` or `1.25rem` | Message text size (author name and body). Avatars stay 32px. |
 | `cap` | `100` | Positive integer, or `0` / `none` / `off` / `unlimited` | How many newest chat rows to keep. `0` and the named values mean no cap. |
-| `theme` | `default` | A theme name, such as `default` | Loads that chat theme. An unknown name uses `default`. `fontSize` still wins over the theme's size. |
+| `theme` | `default` | A theme name, such as `try-to-play-dark-1080` | Loads that chat theme. An unknown name uses `default`. `fontSize` still wins over the theme's size. See [Chat themes](Chat-themes). |
 
 `transparent=0`, empty values, and unknown names are ignored.
 

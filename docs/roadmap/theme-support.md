@@ -1,6 +1,6 @@
 # Roadmap: chat themes
 
-* **Status:** Approved
+* **Status:** Done
 * **Date:** 2026-11-29
 * **Authors:** @HardDie
 
@@ -186,7 +186,7 @@
 1. Goal
    1. The page uses every key from section 3.
 2. Work
-   1. Username color by hash from `--chat-username-colors`.
+   1. Username color by hash from `--chat-colors-usernames`.
    2. The hash is stable: one viewer keeps one color.
    3. Owner and moderator name and badge colors.
    4. Badge font, letter spacing, transform, padding, radius.

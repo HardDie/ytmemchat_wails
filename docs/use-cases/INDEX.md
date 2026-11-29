@@ -31,6 +31,7 @@ Copy [\_TEMPLATE.md](_TEMPLATE.md) when a module exists here.
 | UC-21 | OBS Browser Sources badge | `http.go` | Implemented | [badge/uc-21-obs-browser-sources-badge.md](badge/uc-21-obs-browser-sources-badge.md) |
 | UC-22 | Test payload badge | `http.go` | Implemented | [badge/uc-22-test-payload-badge.md](badge/uc-22-test-payload-badge.md) |
 | UC-23 | Export and import a command collection | `pkg/archive` | Implemented | [archive/uc-23-export-import-commands.md](archive/uc-23-export-import-commands.md) |
+| UC-24 | Apply a chat theme | `internal/theme` | Implemented | [obs/uc-24-chat-theme.md](obs/uc-24-chat-theme.md) |
 
 ## Layout
 
@@ -51,7 +52,8 @@ docs/use-cases/
 │   ├── uc-06-obs-overlay.md
 │   ├── uc-09-inject-webhook.md
 │   ├── uc-10-interrupt-tts.md
-│   └── uc-16-flush-chat.md
+│   ├── uc-16-flush-chat.md
+│   └── uc-24-chat-theme.md
 ├── alerts/
 │   ├── uc-07-alert-command.md
 │   └── uc-13-edit-commands-yaml.md

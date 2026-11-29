@@ -5,6 +5,7 @@
   * [Installing on Linux](Installing-on-Linux)
 * OBS
   * [Chat URL](Chat-URL)
+  * [Chat themes](Chat-themes)
 * Setup
   * [Configuration](Configuration)
   * [Setting up commands](Setting-up-commands)

@@ -176,7 +176,7 @@ Chat query `?transparent=1`:
 32. Lookup order: user folder, then built-in; the same name in the user folder wins.
 33. User files are read per request; no cache, no restart.
 34. `http.go` creates empty `themes/` and `fonts/` when OBS HTTP starts.
-35. A user name the rule rejects is a Warn log naming the path and the rename.
+35. A user name the rule rejects is a Warn log on OBS HTTP start, naming the path and the rename.
 36. `config.ThemesDir` and `config.FontsDir` return the user folders.
 
 **Chat WS payload** (same as `ytmemchat/internal/chat/contract.go`, plus control `type`)
@@ -285,9 +285,6 @@ Idiomatic pattern:
    15. Never fall back on invalid key.
    16. Connect runs in a goroutine.
    17. After each chat line (YouTube, `POST /api/webhook`, or **Send**): overlay `alert` on a command match, else TTS when enabled.
-   18. Home themes: `GetChatThemes`, `ChatURLWithTheme`, `OpenThemesFolder`.
-   19. Home `GetChatTheme` returns the saved theme resolved in Go (`default` if missing).
-   20. Home `SetChatTheme` validates the name and saves only `chat.theme`.
    18. Inject/test run while OBS HTTP is up. YouTube Start is not required.
    19. Empty `commandsFilePath` with no media folder skips the matcher.
    20. A bad commands file fails Start (inject logs and skips the matcher).
@@ -322,6 +319,9 @@ Idiomatic pattern:
        6. `open` on macOS, `explorer` on Windows, `xdg-open` on Linux; it does not wait.
        7. The opener is `bindings/home/open.go`, with a `nomain` no-op twin.
        8. `theme.List` merges user and built-in names; `app_theme.go` holds the host side.
+       9. `GetChatTheme` returns the saved theme resolved in Go (`default` if missing).
+       10. `SetChatTheme` validates the name and saves only `chat.theme`.
+       11. **Refresh** calls `GetChatThemes` and `GetChatTheme` again.
 7. **What belongs here**
    1. Stream ID (required to Start).
    2. Optional YouTube API key.
@@ -353,7 +353,7 @@ Idiomatic pattern:
    25. Listen on the local network on/off (default off) ([032](docs/architecture/032-obs-http-loopback-and-guard.md)).
    26. Home theme select changes only the shown and copied Chat URL.
        1. It is saved in `config.json` (`chat.theme`) and restored on launch.
-       2. **Refresh** re-reads the list. **Open themes folder** opens the user folder.
+       2. **Refresh** re-reads the list. **Open themes folder** opens the user `themes/` folder.
        3. A saved theme with no file shows as `default`; the saved name is kept.
 8. **API key**
    1. Optional.
