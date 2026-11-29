@@ -14,6 +14,7 @@
   import CommandRow from './commands/CommandRow.svelte'
   import CommandSearch from './commands/CommandSearch.svelte'
   import IconButton from './commands/IconButton.svelte'
+  import { joinAliases, splitAliases } from './commands/aliases'
   import { formatDecimal, optionalFloat } from './commands/decimal'
   import type { CommandFields } from './commands/types'
 
@@ -60,11 +61,13 @@
     void tick
     const counts = new Map<string, number>()
     for (const row of list) {
-      const key = nameKey(row.name)
-      if (key === '') {
-        continue
+      for (const word of [row.name, ...splitAliases(row.aliases)]) {
+        const key = nameKey(word)
+        if (key === '') {
+          continue
+        }
+        counts.set(key, (counts.get(key) ?? 0) + 1)
       }
-      counts.set(key, (counts.get(key) ?? 0) + 1)
     }
     const dup = new Set<string>()
     for (const [key, n] of counts) {
@@ -90,7 +93,11 @@
         if (!name || !file) {
           throw new Error(`Command ${i + 1} needs a name and file`)
         }
-        const item: { name: string; file: string; volume?: number; scale?: number } = { name, file }
+        const item: { name: string; aliases?: string[]; file: string; volume?: number; scale?: number } = { name, file }
+        const aliases = splitAliases(row.aliases)
+        if (aliases.length > 0) {
+          item.aliases = aliases
+        }
         const volume = optionalFloat(row.volume, `Command ${name} volume`)
         const scale = optionalFloat(row.scale, `Command ${name} scale`)
         if (volume !== undefined) {
@@ -177,7 +184,9 @@
     if (q === '') {
       return true
     }
-    return row.name.toLowerCase().includes(q) || row.file.toLowerCase().includes(q)
+    return row.name.toLowerCase().includes(q)
+      || row.aliases.toLowerCase().includes(q)
+      || row.file.toLowerCase().includes(q)
   }
 
   function onSearch(next: string): void {
@@ -288,7 +297,7 @@
   }
 
   function emptyRow(): CommandFields {
-    return { name: '', file: '', volume: '', scale: '' }
+    return { name: '', aliases: '', file: '', volume: '', scale: '' }
   }
 
   function nameFromMediaPath(file: string): string {
@@ -316,6 +325,7 @@
       path = got.path ?? ''
       rows = (got.commands ?? []).map((c) => ({
         name: c.name ?? '',
+        aliases: joinAliases(c.aliases),
         file: c.file ?? '',
         volume: c.volume == null ? '' : formatDecimal(c.volume),
         scale: c.scale == null ? '' : formatDecimal(c.scale),
@@ -375,7 +385,7 @@
 
   let busy = $derived(loading || saving || exporting || importing)
   let saveTitle = $derived(hasDuplicateNames
-    ? 'Fix duplicate command names before saving'
+    ? 'Fix duplicate command names or aliases before saving'
     : saving
       ? 'Saving…'
       : 'Save YAML')
@@ -422,6 +432,7 @@
                 <CommandRow
                   bind:row={rows[i]}
                   duplicate={duplicateNames.has(nameKey(row.name))}
+                  aliasDuplicate={splitAliases(row.aliases).some((a) => duplicateNames.has(nameKey(a)))}
                   {hasMedia}
                   confirmDelete={confirmDelete === i}
                   {canPreview}

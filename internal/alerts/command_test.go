@@ -77,3 +77,33 @@ func TestSaveFile_rejectsExtraDecimals(t *testing.T) {
 }
 
 func ptr(v float64) *float64 { return &v }
+
+func TestSaveFile_aliases(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "commands.yaml")
+	if err := SaveFile(path, File{Commands: []Command{{Name: "jump", File: "a.mp3"}}}); err != nil {
+		t.Fatal(err)
+	}
+	body, _ := os.ReadFile(path)
+	if strings.Contains(string(body), "aliases") {
+		t.Fatalf("no aliases should omit the key: %s", body)
+	}
+	if err := SaveFile(path, File{Commands: []Command{{Name: "jump", Aliases: []string{"hop", "leap"}, File: "a.mp3"}}}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := LoadFile(path)
+	if err != nil || len(got.Commands[0].Aliases) != 2 {
+		t.Fatalf("%+v %v", got, err)
+	}
+	bad := map[string][]Command{
+		"alias equals own name": {{Name: "jump", Aliases: []string{"JUMP"}, File: "a.mp3"}},
+		"alias equals other":    {{Name: "jump", File: "a.mp3"}, {Name: "dance", Aliases: []string{"jump"}, File: "b.mp3"}},
+		"alias twice":           {{Name: "jump", Aliases: []string{"hop"}, File: "a.mp3"}, {Name: "dance", Aliases: []string{"hop"}, File: "b.mp3"}},
+		"empty alias":           {{Name: "jump", Aliases: []string{" "}, File: "a.mp3"}},
+		"two words":             {{Name: "jump", Aliases: []string{"hop on"}, File: "a.mp3"}},
+	}
+	for name, list := range bad {
+		if err := SaveFile(path, File{Commands: list}); err == nil {
+			t.Fatalf("%s: expected error", name)
+		}
+	}
+}

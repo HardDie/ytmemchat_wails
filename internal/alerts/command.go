@@ -13,10 +13,23 @@ import (
 
 // Command is one trigger from commands.yaml.
 type Command struct {
-	Name   string   `yaml:"name" json:"name"`
-	File   string   `yaml:"file" json:"file"`
-	Volume *float64 `yaml:"volume,omitempty" json:"volume,omitempty"`
-	Scale  *float64 `yaml:"scale,omitempty" json:"scale,omitempty"`
+	Name string `yaml:"name" json:"name"`
+	// Aliases are extra trigger words that play the same clip.
+	Aliases []string `yaml:"aliases,omitempty" json:"aliases,omitempty"`
+	File    string   `yaml:"file" json:"file"`
+	Volume  *float64 `yaml:"volume,omitempty" json:"volume,omitempty"`
+	Scale   *float64 `yaml:"scale,omitempty" json:"scale,omitempty"`
+}
+
+// Triggers returns the trimmed name followed by the trimmed aliases.
+// Empty entries are kept so callers can reject them.
+func (c Command) Triggers() []string {
+	out := make([]string, 0, 1+len(c.Aliases))
+	out = append(out, strings.TrimSpace(c.Name))
+	for _, a := range c.Aliases {
+		out = append(out, strings.TrimSpace(a))
+	}
+	return out
 }
 
 // File is the on-disk commands.yaml document.
@@ -49,7 +62,8 @@ func LoadFile(path string) (File, error) {
 }
 
 // SaveFile writes commands.yaml. Nil volume and scale are omitted.
-// Duplicate names (case-insensitive) and empty name or file are rejected.
+// A name or alias used twice (case-insensitive) is rejected.
+// Empty name or file, and an empty or multi-word alias, are rejected.
 // Volume and scale, when set, must be non-negative with at most two decimal digits.
 func SaveFile(path string, f File) error {
 	path = strings.TrimSpace(path)
@@ -109,11 +123,18 @@ func validateCommands(list []Command) error {
 		if file == "" {
 			return fmt.Errorf("alerts: command %q: empty file", name)
 		}
-		key := strings.ToLower(name)
-		if _, ok := seen[key]; ok {
-			return fmt.Errorf("duplicate command: %s", name)
+		for _, word := range it.Triggers()[1:] {
+			if word == "" || strings.ContainsAny(word, " \t\n\r") {
+				return fmt.Errorf("alerts: command %q: alias must be one word", name)
+			}
 		}
-		seen[key] = struct{}{}
+		for _, word := range it.Triggers() {
+			key := strings.ToLower(word)
+			if _, ok := seen[key]; ok {
+				return fmt.Errorf("duplicate command: %s", word)
+			}
+			seen[key] = struct{}{}
+		}
 		if err := validateDecimal(it.Volume, name, "volume"); err != nil {
 			return err
 		}

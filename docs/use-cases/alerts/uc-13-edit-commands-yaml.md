@@ -21,7 +21,10 @@
 * **3a. Empty name or file:** save rejected; the previous file is left unchanged.
 * **3b. Volume or scale has more than two decimal digits, is negative, or is not a number:** save rejected.
 * **3c. Invalid YAML on load:** Get returns the decode error.
+* **2c. Operator types aliases:** words split by commas or spaces become `aliases`. Blank words are dropped.
+* **2d. Alias matches a name or another alias:** the Aliases field turns red. Save YAML stays off.
+* **3d. Alias clash or multi-word alias reaches the backend:** save rejected.
 
 ## Postconditions
 
-* On success the file contains only the fields the operator set. Runtime matching still defaults missing volume/scale to 1.
+* On success the file contains only the fields the operator set (no `aliases` key when there are none). Runtime matching still defaults missing volume/scale to 1.

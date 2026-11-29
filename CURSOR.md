@@ -318,6 +318,11 @@ Idiomatic pattern:
        2. `builtin` and `user` both true means a user override.
        3. `ChatURLWithTheme(name)` returns the Chat URL with `?theme=<name>`.
        4. Empty, `default`, invalid, or unknown names return the plain Chat URL.
+   37. Command aliases ([035](docs/architecture/035-command-aliases.md)).
+       1. `AlertCommand.aliases` is an optional list of extra words.
+       2. A name or alias plays the same clip.
+       3. Names and aliases must be unique together, ignoring case.
+       4. Save trims aliases, drops blanks, and omits an empty list.
        5. `OpenThemesFolder` creates `<config folder>/themes` and opens it.
        6. `open` on macOS, `explorer` on Windows, `xdg-open` on Linux; it does not wait.
        7. The opener is `bindings/home/open.go`, with a `nomain` no-op twin.
@@ -366,6 +371,9 @@ Idiomatic pattern:
        1. It is saved in `config.json` (`chat.theme`) and restored on launch.
        2. **Refresh** re-reads the list. **Open themes folder** opens the user `themes/` folder.
        3. A saved theme with no file shows as `default`; the saved name is kept.
+   27. Each command row has an optional **Aliases** field ([035](docs/architecture/035-command-aliases.md)).
+       1. Words are separated by commas or spaces.
+       2. A clash with any name or alias blocks Save YAML.
 8. **API key**
    1. Optional.
    2. Empty means use `youtube/nokey`.

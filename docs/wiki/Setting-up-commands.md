@@ -32,6 +32,7 @@ Open **Commands**. Each row is one trigger.
 | Field | Meaning |
 |---|---|
 | **Name** | Word after the token. `jump` matches `@jump`. Unique ignoring case. |
+| **Aliases** | Optional extra words for the same clip. `hop, leap` makes `@hop` and `@leap` play it too. |
 | **File** | Path inside the media folder (`jump.webm` or `clips/jump.mp4`). The folder icon is the only way to set it. |
 | **Volume** | Playback gain. Blank means `1`. When set: `0` or more, at most two decimal digits. |
 | **Scale** | Picture size. Same rules as volume. Blank means `1`. Audio-only files ignore scale. |
@@ -84,7 +85,7 @@ Alerts run before speech. The full order is on [Configuration](Configuration#ale
 
 If **Alerts** is on, ytmemchat looks for the token. The word right after the **first** token is the command name. `please @jump now` is `jump`. Matching ignores case (`@Jump` is `jump`).
 
-A name in `commands.yaml` plays that file on the overlay. That line is not spoken. A token with an unknown name is not an alert. Speech may still read the whole line. See [Text to speech](Text-to-speech).
+A name or alias in `commands.yaml` plays that file on the overlay. That line is not spoken. A token with an unknown name is not an alert. Speech may still read the whole line. See [Text to speech](Text-to-speech).
 
 Several commands can be on screen at once. Their audio can overlap. **Interrupt speech** does not stop a command clip.
 

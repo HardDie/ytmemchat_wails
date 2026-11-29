@@ -85,7 +85,7 @@ const commands: Record<string, Fn> = {
   GetAlertCommands: ok({
     path: settings.alertsCommandsFilePath,
     commands: [
-      { name: 'jump', file: 'jump.webm', volume: 1, scale: 1 },
+      { name: 'jump', aliases: ['hop', 'leap'], file: 'jump.webm', volume: 1, scale: 1 },
       { name: 'clap', file: 'clap.mp4', volume: 0.8, scale: 1.2 },
     ],
   }),

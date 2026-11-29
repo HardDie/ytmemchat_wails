@@ -10,7 +10,7 @@
 
 1. Chat text is passed to `Alerts.Alert`.
 2. `findToken` takes the first word after the token (for example `@jump` → `jump`).
-3. The name is matched case-insensitively to YAML `commands[].name`.
+3. The name is matched case-insensitively to YAML `commands[].name` or `commands[].aliases`.
 4. A `Clip` is sent (`Filename`, `Volume` default 1, `Scale` default 1).
 5. Alert returns true; the pipeline does not call TTS.
 
@@ -19,6 +19,7 @@
 * **2a. No token / empty word after token:** returns false; nothing sent.
 * **3a. Unknown command:** returns false; nothing sent (TTS may run).
 * **Load: duplicate names:** `New` fails (case-insensitive).
+* **Load: alias clash:** `New` fails when an alias repeats any name or alias.
 * **Load: missing or invalid YAML:** `New` returns a read or decode error.
 * **Load: nil Out or empty token:** `New` returns an error.
 

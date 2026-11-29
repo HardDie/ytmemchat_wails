@@ -35,6 +35,7 @@ Use option 2.
 6. **Save YAML** stays disabled until every name is unique.
 7. The click handler returns without saving while a duplicate remains.
 8. YAML validation on save stays in place.
+9. Aliases share this key space ([035](035-command-aliases.md)).
 
 ## Consequences
 

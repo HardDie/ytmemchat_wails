@@ -89,7 +89,7 @@ func (c *Commands) PreviewAlert(filename string, volume, scale float64) error {
 func toAlertCommands(in []alerts.Command) []AlertCommand {
 	out := make([]AlertCommand, len(in))
 	for i, cmd := range in {
-		out[i] = AlertCommand{Name: cmd.Name, File: cmd.File, Volume: cmd.Volume, Scale: cmd.Scale}
+		out[i] = AlertCommand{Name: cmd.Name, Aliases: cmd.Aliases, File: cmd.File, Volume: cmd.Volume, Scale: cmd.Scale}
 	}
 	return out
 }
@@ -97,7 +97,25 @@ func toAlertCommands(in []alerts.Command) []AlertCommand {
 func fromAlertCommands(in []AlertCommand) []alerts.Command {
 	out := make([]alerts.Command, len(in))
 	for i, cmd := range in {
-		out[i] = alerts.Command{Name: strings.TrimSpace(cmd.Name), File: strings.TrimSpace(cmd.File), Volume: cmd.Volume, Scale: cmd.Scale}
+		out[i] = alerts.Command{
+			Name:    strings.TrimSpace(cmd.Name),
+			Aliases: trimAliases(cmd.Aliases),
+			File:    strings.TrimSpace(cmd.File),
+			Volume:  cmd.Volume,
+			Scale:   cmd.Scale,
+		}
+	}
+	return out
+}
+
+// trimAliases trims each alias and drops blanks. No aliases yields nil,
+// so the YAML key is omitted.
+func trimAliases(in []string) []string {
+	var out []string
+	for _, a := range in {
+		if a = strings.TrimSpace(a); a != "" {
+			out = append(out, a)
+		}
 	}
 	return out
 }

@@ -130,3 +130,31 @@ commands:
 		t.Fatalf("%+v", clip)
 	}
 }
+
+func TestAlert_matchesAlias(t *testing.T) {
+	path := writeYAML(t, "commands:\n  - name: jump\n    aliases: [hop, Leap]\n    file: jump.mp3\n")
+	out := make(chan Clip, 1)
+	a, err := New(Config{Token: "@", CommandsFilePath: path, Out: out})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, msg := range []string{"@jump", "@HOP now", "please @leap"} {
+		if !a.Alert(msg) {
+			t.Fatalf("%q: no match", msg)
+		}
+		if clip := <-out; clip.Filename != "jump.mp3" {
+			t.Fatalf("%q: clip %+v", msg, clip)
+		}
+	}
+	if a.Alert("@skip") {
+		t.Fatal("unknown word matched")
+	}
+}
+
+func TestNew_rejectsAliasClash(t *testing.T) {
+	out := make(chan Clip, 1)
+	path := writeYAML(t, "commands:\n  - name: jump\n    file: a.mp3\n  - name: dance\n    aliases: [Jump]\n    file: b.mp3\n")
+	if _, err := New(Config{Token: "@", CommandsFilePath: path, Out: out}); err == nil || !strings.Contains(err.Error(), "duplicate") {
+		t.Fatalf("err = %v", err)
+	}
+}

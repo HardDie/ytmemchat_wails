@@ -2,6 +2,7 @@ export namespace commands {
 	
 	export class AlertCommand {
 	    name: string;
+	    aliases?: string[];
 	    file: string;
 	    volume?: number;
 	    scale?: number;
@@ -13,6 +14,7 @@ export namespace commands {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.name = source["name"];
+	        this.aliases = source["aliases"];
 	        this.file = source["file"];
 	        this.volume = source["volume"];
 	        this.scale = source["scale"];

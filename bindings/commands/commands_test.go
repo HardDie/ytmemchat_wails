@@ -87,3 +87,24 @@ func TestSaveAlertCommands_reloadsOverlay(t *testing.T) {
 		t.Fatal("expected overlay reload")
 	}
 }
+
+func TestSaveAlertCommands_trimsAliases(t *testing.T) {
+	yamlPath := filepath.Join(t.TempDir(), "commands.yaml")
+	c := New(&cmdStub{path: yamlPath, skipHTTP: true})
+	if err := c.SaveAlertCommands(AlertCommandsFile{Commands: []AlertCommand{
+		{Name: "jump", Aliases: []string{" hop ", "", "leap"}, File: "jump.mp3"},
+		{Name: "dance", Aliases: []string{"  "}, File: "cat.gif"},
+	}}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := c.GetAlertCommands()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a := got.Commands[0].Aliases; len(a) != 2 || a[0] != "hop" || a[1] != "leap" {
+		t.Fatalf("jump aliases %q", a)
+	}
+	if got.Commands[1].Aliases != nil {
+		t.Fatalf("dance aliases %q", got.Commands[1].Aliases)
+	}
+}

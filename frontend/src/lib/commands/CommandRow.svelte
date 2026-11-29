@@ -6,6 +6,7 @@
   interface Props {
     row: CommandFields;
     duplicate?: boolean;
+    aliasDuplicate?: boolean;
     hasMedia?: boolean;
     confirmDelete?: boolean;
     canPreview?: boolean;
@@ -21,6 +22,7 @@
   let {
     row = $bindable(),
     duplicate = false,
+    aliasDuplicate = false,
     hasMedia = false,
     confirmDelete = false,
     canPreview = false,
@@ -35,6 +37,11 @@
 
   function onNameInput(ev: Event): void {
     row.name = (ev.currentTarget as HTMLInputElement).value
+    onName()
+  }
+
+  function onAliasesInput(ev: Event): void {
+    row.aliases = (ev.currentTarget as HTMLInputElement).value
     onName()
   }
 
@@ -61,6 +68,23 @@
       />
       {#if duplicate}
         <span class="name-error">This command already exists</span>
+      {/if}
+    </label>
+    <label class="field">
+      Aliases
+      <input
+        autocomplete="off"
+        class:name-dup={aliasDuplicate}
+        aria-invalid={aliasDuplicate}
+        value={row.aliases}
+        placeholder="optional"
+        spellcheck="false"
+        title="Optional. Other words that play the same file, separated by commas"
+        type="text"
+        oninput={onAliasesInput}
+      />
+      {#if aliasDuplicate}
+        <span class="name-error">An alias is already used</span>
       {/if}
     </label>
     <label class="field">

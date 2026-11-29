@@ -15,17 +15,19 @@ If the YAML path is empty, matching is skipped and Start still works. A missing 
 | Field | Meaning |
 |---|---|
 | **Name** | Trigger after the token (`jump` for `@jump`). Must be unique ignoring case. |
+| **Aliases** | Optional. Other words that play the same file (`hop, leap`). Separate them with commas or spaces. Each one must be unique among all names and aliases. |
 | **File** | Media file relative to the media folder (`jump.webm`, or `clips/jump.mp4`). The folder icon is the only way to set it. The stored path has the folder prefix removed. |
 | **Volume** | Overlay playback gain. Leave blank to omit it; playback uses `1`. When set: non-negative, at most two decimal digits. |
 | **Scale** | Visual size multiplier. Same rules as volume; omitted means `1`. |
 
-Leave volume and scale blank so those keys are not written. Playback still uses 1.
+Leave volume and scale blank so those keys are not written. Playback still uses 1. Blank aliases are not written either.
 
 Example after **Save YAML**:
 
 ```yaml
 commands:
   - name: "jump"
+    aliases: ["hop", "leap"]
     file: "jump.webm"
     volume: 0.5
   - name: "dance"
@@ -39,9 +41,9 @@ The footer buttons are icons. Hover one to see its name.
 
 **Add command** appends a row. **Save YAML** writes the file. **Reload** discards unsaved edits. Sort by Command or Filename only changes the on-screen order until you save.
 
-**Search** sits next to those buttons. It hides rows whose Name or File does not contain the typed text. Matching ignores case. The cross inside the field clears it. Hidden rows stay in the file.
+**Search** sits next to those buttons. It hides rows whose Name, Aliases, or File does not contain the typed text. Matching ignores case. The cross inside the field clears it. Hidden rows stay in the file.
 
-**Copy commands** copies the names on screen. Each line starts with the token from Configuration. A blank name is skipped.
+**Copy commands** copies the names on screen. Each line starts with the token from Configuration. A blank name is skipped. Aliases are not copied.
 
 **Export** packs the saved YAML and the media files those commands use.
 

@@ -35,7 +35,8 @@ type Alerts struct {
 	out      chan<- Clip
 }
 
-// New loads CommandsFilePath and rejects duplicate names (case-insensitive).
+// New loads CommandsFilePath. Each name and alias becomes a trigger.
+// A trigger used twice (case-insensitive) is rejected.
 func New(cfg Config) (*Alerts, error) {
 	if cfg.Out == nil {
 		return nil, fmt.Errorf("alerts: nil Out channel")
@@ -54,11 +55,16 @@ func New(cfg Config) (*Alerts, error) {
 		out:      cfg.Out,
 	}
 	for _, it := range parsed.Commands {
-		key := strings.ToLower(it.Name)
-		if _, ok := a.commands[key]; ok {
-			return nil, fmt.Errorf("duplicate command: %s", it.Name)
+		for _, word := range it.Triggers() {
+			if word == "" {
+				continue
+			}
+			key := strings.ToLower(word)
+			if _, ok := a.commands[key]; ok {
+				return nil, fmt.Errorf("duplicate command: %s", word)
+			}
+			a.commands[key] = it
 		}
-		a.commands[key] = it
 	}
 	return a, nil
 }
@@ -68,7 +74,7 @@ func (a *Alerts) MediaPath() string {
 	return a.mediaDir
 }
 
-// Alert looks for a command after the token. On a match it sends a [Clip]
+// Alert looks for a command name or alias after the token. On a match it sends a [Clip]
 // and returns true so the caller can skip TTS.
 func (a *Alerts) Alert(msg string) bool {
 	name := findToken(a.token, msg)

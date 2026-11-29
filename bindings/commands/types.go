@@ -4,6 +4,8 @@ package commands
 type AlertCommand struct {
 	// Name is the token word (for example "jump" in @jump).
 	Name string `json:"name"`
+	// Aliases are extra token words that play the same file.
+	Aliases []string `json:"aliases,omitempty"`
 	// File is a media filename inside the alerts media folder.
 	File string `json:"file"`
 	// Volume is overlay gain 0–1. Nil omits the YAML key (runtime default 1).
