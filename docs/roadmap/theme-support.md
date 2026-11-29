@@ -112,7 +112,7 @@
 3. No theme import tool for the stream theme generator.
 4. No overlay page (`/obs/overlay`) theming.
 5. No theme editor in the window.
-6. Theme choice is not saved in settings.
+6. Theme choice no longer out of scope; see step 10.
 
 ## 9. Steps
 
@@ -240,7 +240,7 @@
    2. Each name is marked built-in or user.
    3. Home pane: theme select next to the Chat URL.
    4. Picking one only rewrites the shown and copied URL.
-   5. Nothing is saved to settings.
+   5. Step 10 saves the choice in settings.
    6. Button to open the user config folder.
    7. `make generate` after binding changes.
 3. Check
@@ -278,3 +278,26 @@ Runs before step 6.
 3. Check
    1. Unit tests for emoji runs.
    2. Browser check: emoji lines in `default` and `try-to-play-dark-1440`.
+
+### Step 10. Save the chosen theme
+
+Runs before step 8.
+
+1. Goal
+   1. The Home theme choice survives an app restart.
+2. Work
+   1. Settings get a chat theme name, saved in `config.json`.
+   2. Empty or missing means `default`.
+   3. Picking a theme in Home saves it at once.
+   4. The Configuration pane save must not overwrite it with a stale value.
+   5. On load, a saved theme that no longer exists shows as `default`.
+   6. The Chat URL then has no `theme` query.
+   7. The saved name is kept until the operator picks again.
+   8. So a theme file put back later is picked up again.
+3. Tests
+   1. Save, reload, the name is kept.
+   2. Saved name missing from the list gives `default` and the plain URL.
+   3. Configuration save keeps the theme name.
+4. Docs
+   1. ADR 033: edit the window items that say nothing is saved.
+   2. UC-04 if it lists saved settings.
