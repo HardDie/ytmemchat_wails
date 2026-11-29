@@ -171,6 +171,13 @@ Chat query `?transparent=1`:
 27. Chat font lists end with color emoji fonts, after `sans-serif` ([033](docs/architecture/033-obs-chat-themes.md)).
 28. `nokey` keeps a Unicode emoji run as the character (`emojiId`).
 29. A custom channel emoji stays as its first shortcut, such as `:pog:`.
+30. User themes: `os.UserConfigDir()/ytmemchat/themes/<name>.json`.
+31. User fonts: `os.UserConfigDir()/ytmemchat/fonts/<family-slug>/`.
+32. Lookup order: user folder, then built-in; the same name in the user folder wins.
+33. User files are read per request; no cache, no restart.
+34. `http.go` creates empty `themes/` and `fonts/` when OBS HTTP starts.
+35. A user name the rule rejects is a Warn log naming the path and the rename.
+36. `config.ThemesDir` and `config.FontsDir` return the user folders.
 
 **Chat WS payload** (same as `ytmemchat/internal/chat/contract.go`, plus control `type`)
 
@@ -243,6 +250,7 @@ Idiomatic pattern:
    3. Linux: `~/.config/ytmemchat/config.json`
    4. `os.UserConfigDir` is enough.
    5. `adrg/xdg` is optional for stricter XDG on Linux.
+   6. The same folder holds user chat `themes/` and `fonts/` ([033](docs/architecture/033-obs-chat-themes.md)).
 3. **Never write next to the binary.**
    1. macOS `.app` / Program Files are not writable after install.
 4. **Format**

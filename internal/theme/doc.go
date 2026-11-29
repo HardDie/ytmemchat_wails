@@ -13,6 +13,7 @@
 //
 // Theme names, family slugs, and file names must pass [ValidName].
 // [Slug] turns a family name into its folder name.
+// [CheckNames] lists user files and folders whose names the store skips.
 //
 // # Theme file
 //

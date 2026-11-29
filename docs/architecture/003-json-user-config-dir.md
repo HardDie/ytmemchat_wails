@@ -53,3 +53,4 @@ Use option 3.
 
 * Window size may be stored in the same JSON later.
 * API key keychain is [012](012-os-keychain-api-key.md).
+* The same folder holds user chat `themes/` and `fonts/` ([033](033-obs-chat-themes.md)).

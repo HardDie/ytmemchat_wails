@@ -51,6 +51,15 @@ Use options 2 and 4.
    1. Built-in themes and fonts are embedded in the app.
    2. The user config folder holds more.
    3. The user folder wins on the same name.
+   4. User themes: `os.UserConfigDir()/ytmemchat/themes/<name>.json`.
+   5. User fonts: `os.UserConfigDir()/ytmemchat/fonts/<family-slug>/`.
+   6. The user source is `os.DirFS` of the folder that holds `config.json`.
+   7. The store reads only `themes/` and `fonts/` there.
+   8. Files are read per request; edits show on the next OBS refresh.
+   9. The app creates empty `themes/` and `fonts/` when OBS HTTP starts.
+   10. A missing or unreadable user folder falls back to built-in only.
+   11. `theme.CheckNames` lists user names the store would skip.
+   12. Each one is a Warn log on OBS HTTP start, with the lower-case rename.
 4. Serving
    1. `/obs/chat?theme=<name>` injects one theme `<link>` server side.
    2. The theme CSS has font `@import`s, then `:root` variables.

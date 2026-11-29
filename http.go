@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"time"
@@ -50,7 +52,7 @@ func (a *App) startHTTPLocked() error {
 		MediaPath: mediaPathFor(a.settings),
 		Webhooks:  a.settings.Webhook.Enabled,
 		Version:   version.String(),
-		Themes:    theme.NewStore(theme.Builtin()),
+		Themes:    newThemeStore(a.userThemeRootLocked()),
 	})
 	a.httpSrv = srv
 	a.httpAddr = ln.Addr().String()
@@ -63,6 +65,41 @@ func (a *App) startHTTPLocked() error {
 		}
 	}()
 	return nil
+}
+
+// userThemeRootLocked is the folder that holds the user themes/ and fonts/:
+// the config.json folder, else [config.AppDir]. "" when neither resolves.
+func (a *App) userThemeRootLocked() string {
+	if a.store != nil {
+		return filepath.Dir(a.store.Path())
+	}
+	dir, err := config.AppDir()
+	if err != nil {
+		slog.Error("user theme folder unavailable; built-in themes only", "err", err)
+		return ""
+	}
+	return dir
+}
+
+// newThemeStore reads root/themes and root/fonts first, then the built-in
+// set. It creates both folders when missing, so users can find them, and
+// logs a warning for each user name the store would skip. root "" means
+// built-in only.
+func newThemeStore(root string) *theme.Store {
+	if root == "" {
+		return theme.NewStore(theme.Builtin())
+	}
+	for _, d := range []string{config.ThemesDirName, config.FontsDirName} {
+		if err := os.MkdirAll(filepath.Join(root, d), 0o755); err != nil {
+			slog.Debug("user theme folder not created", "dir", d, "err", err)
+		}
+	}
+	user := os.DirFS(root)
+	for _, p := range theme.CheckNames(user) {
+		slog.Warn("theme: name not allowed, not served",
+			"path", filepath.Join(root, filepath.FromSlash(p.Path)), "fix", p.Fix)
+	}
+	return theme.NewStore(user, theme.Builtin())
 }
 
 func (a *App) startInjectLocked() {
