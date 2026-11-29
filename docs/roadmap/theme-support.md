@@ -64,6 +64,10 @@
 4. A theme names a family; the app finds the folder by slug.
 5. Missing family: no import, CSS falls back to `sans-serif`.
 6. Fonts are always served locally; no Google Fonts links.
+7. Font file names must be lower case: `[a-z0-9._-]`.
+   1. `Manrope-500-latin.woff2` is never served.
+   2. Rename it to `manrope-500-latin.woff2` and fix `font.css`.
+8. Emoji glyphs fall back to the system color emoji font.
 
 ## 5. Where themes and fonts live
 
@@ -217,9 +221,12 @@
    1. `internal/config`: `ThemesDir()` and `FontsDir()` under the app config dir.
    2. `http.go`: store sources are `os.DirFS(user)`, then built-in.
    3. Files are read per request.
+   4. Log a warning for a user font file the name rule rejects.
+   5. The warning names the file and says to rename it in lower case.
 3. Tests
    1. Temp dir with a user theme and a user font.
    2. User theme overrides a built-in name.
+   3. An upper-case font file name logs the warning.
 4. Check
    1. Put a theme JSON and a font folder in the config dir.
    2. Refresh OBS; it shows with no app restart.
@@ -251,3 +258,23 @@
    6. README: one short line about themes.
    7. `CURSOR.md` final pass.
    8. Set this roadmap's status to Done.
+   9. `Chat-themes.md` states the lower-case font file rule with a rename example.
+   10. Fix the variable name in step 4: it is `--chat-colors-usernames`.
+
+### Step 9. Emoji
+
+Runs before step 6.
+
+1. Goal
+   1. Emoji in chat render in every theme.
+2. Work
+   1. Theme font stacks end with color emoji fonts.
+   2. `Apple Color Emoji`, `Segoe UI Emoji`, `Noto Color Emoji`.
+   3. `default` keeps today's look for text without emoji.
+   4. Check `nokey`: a Unicode emoji run must keep the emoji character.
+   5. Today it writes the first shortcut, such as `:grinning_face:`.
+   6. Custom channel emoji stay as `:name:` text; payload is unchanged.
+   7. Check the Data API client keeps Unicode emoji as is.
+3. Check
+   1. Unit tests for emoji runs.
+   2. Browser check: emoji lines in `default` and `try-to-play-dark-1440`.
