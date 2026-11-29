@@ -439,7 +439,7 @@ Settings UI:
 |---|---|
 | Config UI | [Wails v2](https://wails.io) + Svelte + TypeScript (`wails init -t svelte-ts`) + Vite |
 | Overlay / chat | Go `net/http` + gorilla websocket; HTML served like the console app (embed or `internal/*/html`) |
-| Backend | Go 1.25+, same domain packages as console ytmemchat |
+| Backend | Go 1.27+, same domain packages as console ytmemchat |
 | YouTube | Data API v3 when an API key is set; otherwise `youtube/nokey`. Same `youtube.Client` interface. |
 | Config | JSON file under the OS user config dir (Go `os.UserConfigDir`); settings UI; no committed `.env` |
 

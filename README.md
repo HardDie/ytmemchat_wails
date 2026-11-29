@@ -41,7 +41,7 @@ Binaries are not code-signed yet. On macOS, [open the unsigned app](https://gith
 
 ### From source
 
-This repository is a [Wails](https://wails.io) + [Svelte](https://svelte.dev) app. Building it needs Go 1.25+, Node 22+ with npm, and the [Wails CLI](https://wails.io/docs/gettingstarted/installation).
+This repository is a [Wails](https://wails.io) + [Svelte](https://svelte.dev) app. Building it needs Go 1.27+, Node 22+ with npm, and the [Wails CLI](https://wails.io/docs/gettingstarted/installation).
 
 macOS also needs Xcode Command Line Tools. Windows needs WebView2. Linux needs the Wails packages.
 
