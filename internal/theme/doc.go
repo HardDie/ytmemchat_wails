@@ -46,7 +46,20 @@
 //	}
 //
 // effects.enter is a CSS animation shorthand; its keyframe name must exist
-// in chat.html. effects.expire_seconds 0 means rows never expire.
+// in chat.html. Keyframes there:
+//
+//	slideDown  fade in, slide down 10px (default: "slideDown 0.3s ease")
+//	slideUp    fade in, slide up 8px (e.g. "slideUp 0.2s ease-out")
+//	fadeIn     fade in only
+//
+// "none" turns the enter animation off.
+//
+// effects.expire_seconds 0 means rows never expire. Above 0, each row
+// fades out over 400ms after that many seconds and is then removed.
+//
+// colors.usernames is a list. The chat page picks one entry per viewer by
+// a stable hash of the author name, so one viewer keeps one color. Owner
+// and moderator name colors win over the list.
 //
 // # CSS output
 //

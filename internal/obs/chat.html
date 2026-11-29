@@ -88,6 +88,13 @@
             transition: opacity 0.2s ease-in;
         }
 
+        /* Theme expire: fade out, then the script removes the row. */
+        .message-row.expiring {
+            animation: none;
+            opacity: 0;
+            transition: opacity 0.4s ease-out;
+        }
+
         .avatar {
             display: var(--chat-avatar-display);
             width: 32px;
@@ -114,7 +121,8 @@
             font-family: var(--chat-fonts-username-family);
             font-weight: var(--chat-fonts-username-weight);
             font-size: var(--chat-sizes-username);
-            color: var(--chat-colors-usernames-first);
+            /* --chat-name-color is set per row from the name hash. */
+            color: var(--chat-name-color, var(--chat-colors-usernames-first));
             margin-right: 8px;
         }
 
@@ -145,9 +153,20 @@
             color: var(--chat-colors-roles-moderator-badge-text);
         }
 
+        /* Keyframes a theme may name in effects.enter (internal/theme doc). */
         @keyframes slideDown {
             from { opacity: 0; transform: translateY(-10px); }
             to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
 
         #connection-status {
@@ -187,6 +206,69 @@
     }
     if (params.get('transparent') === '1' || params.get('transparent') === 'true') {
         document.body.classList.add('transparent');
+    }
+    </script>
+
+    <script>
+    /* <====== Theme ======> */
+    /* Theme values are CSS variables; read them per row, so a late */
+    /* stylesheet still applies to the next row. */
+    function themeVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    let nameColorsRaw = null;
+    let nameColors = [];
+
+    function themeNameColors() {
+        const raw = themeVar('--chat-colors-usernames');
+        if (raw !== nameColorsRaw) {
+            nameColorsRaw = raw;
+            /* Theme colors never hold commas (internal/theme checks it). */
+            nameColors = raw.split(',').map(function(c) { return c.trim(); }).filter(Boolean);
+        }
+        return nameColors;
+    }
+
+    /* Same djb-style hash as generateAvatar, kept in 32 bits. */
+    function nameHash(name) {
+        let hash = 0;
+        for (let i = 0; i < name.length; i++) {
+            hash = (name.charCodeAt(i) + ((hash << 5) - hash)) | 0;
+        }
+        return hash >>> 0;
+    }
+
+    /* One viewer name always maps to one list color. */
+    function nameColor(name) {
+        const colors = themeNameColors();
+        if (colors.length === 0) return '';
+        return colors[nameHash(name) % colors.length];
+    }
+
+    /* Largest setTimeout delay; longer expire values never fire. */
+    const MAX_TIMEOUT_MS = 2147483647;
+    const EXPIRE_FADE_MS = 400;
+
+    function themeExpireMs() {
+        const sec = parseFloat(themeVar('--chat-effects-expire-seconds'));
+        if (!Number.isFinite(sec) || sec <= 0) return 0;
+        const ms = sec * 1000;
+        return ms > MAX_TIMEOUT_MS ? 0 : ms;
+    }
+
+    /* Cap and chat_flush may drop the row first; then the timers no-op. */
+    function scheduleExpire(row) {
+        const ms = themeExpireMs();
+        if (ms <= 0) return;
+        setTimeout(function() {
+            if (!row.isConnected) return;
+            debugStep('scheduleExpire: fade');
+            row.classList.add('expiring');
+            setTimeout(function() {
+                if (row.isConnected) row.remove();
+            }, EXPIRE_FADE_MS);
+        }, ms);
     }
     </script>
 
@@ -312,10 +394,13 @@
         const container = document.getElementById('chat-container');
         const div = document.createElement('div');
         div.className = 'message-row';
+        const color = nameColor(msg.authorName || '');
+        if (color) div.style.setProperty('--chat-name-color', color);
         div.appendChild(buildAvatarElement(msg));
         div.appendChild(buildContentElement(msg));
         container.prepend(div);
         trimChatMessages();
+        scheduleExpire(div);
     }
 
     const DEFAULT_CHAT_CAP = 100;

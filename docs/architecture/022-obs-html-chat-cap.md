@@ -28,6 +28,7 @@ Use option 3.
 4. `cap=0`, `cap=none`, `cap=off`, or `cap=unlimited` means no cap.
 5. Missing or invalid `cap` uses 100.
 6. `chat_flush` still clears all rows.
+7. A theme expire ([033](033-obs-chat-themes.md)) also removes rows; the cap counts what is left.
 
 ## Consequences
 

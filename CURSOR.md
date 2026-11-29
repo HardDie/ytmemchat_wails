@@ -159,6 +159,11 @@ Chat query `?transparent=1`:
 15. Empty, invalid, or unknown `theme` links `default` (logged at debug).
 16. `fontSize` still beats the theme; it is an inline style on `<html>`.
 17. The overlay page has no theme.
+18. Chat name color: stable hash of `authorName` over `--chat-colors-usernames`.
+19. The hash color is `--chat-name-color` on the row; owner and moderator classes win.
+20. `--chat-effects-expire-seconds` above 0 fades a row out (400ms), then removes it.
+21. Expire timers skip rows that cap or `chat_flush` already removed.
+22. Enter keyframes in `chat.html`: `slideDown`, `slideUp`, `fadeIn`.
 
 **Chat WS payload** (same as `ytmemchat/internal/chat/contract.go`, plus control `type`)
 

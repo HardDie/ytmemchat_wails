@@ -60,6 +60,14 @@ Use options 2 and 4.
    3. `internal/obs` serves it.
    4. `theme.Builtin()` embeds `internal/theme/builtin/` (`themes/`, later `fonts/`).
    5. `chat.html` `:root` holds the `default` values as `--chat-…` variables.
+7. Page behavior
+   1. The script reads theme variables with `getComputedStyle` per new row.
+   2. Name color: stable hash of `authorName` picks from `colors.usernames`.
+   3. Owner and moderator name colors win over the hash.
+   4. `default` has one name color, so its look does not change.
+   5. Avatar border stays the first list color.
+   6. `effects.enter` names a keyframe in `chat.html`: `slideDown`, `slideUp`, `fadeIn`.
+   7. `effects.expire_seconds` above 0: fade out over 400ms, then remove the row.
 
 ## Consequences
 

@@ -1,6 +1,7 @@
 package obs
 
 import (
+	"os"
 	"strings"
 	"testing"
 
@@ -12,7 +13,7 @@ import (
 func TestChatHTMLThemeDefaults(t *testing.T) {
 	html := string(chatHTML)
 	css := string(theme.Default().CSS(nil))
-	// Not read by a CSS rule; the page script uses them later.
+	// Not read by a CSS rule; the page script reads them.
 	scriptOnly := map[string]bool{
 		"--chat-colors-usernames":       true,
 		"--chat-effects-expire-seconds": true,
@@ -31,8 +32,58 @@ func TestChatHTMLThemeDefaults(t *testing.T) {
 		if !scriptOnly[name] && !strings.Contains(html, "var("+name+")") {
 			t.Errorf("chat.html does not use %s", name)
 		}
+		if scriptOnly[name] && !strings.Contains(html, "themeVar('"+name+"')") {
+			t.Errorf("chat.html script does not read %s", name)
+		}
 	}
 	if n == 0 {
 		t.Fatal("no variables in theme CSS")
+	}
+}
+
+// enterKeyframes are the effects.enter names listed in internal/theme/doc.go.
+var enterKeyframes = []string{"slideDown", "slideUp", "fadeIn"}
+
+// TestChatHTMLEnterKeyframes checks that every documented enter keyframe
+// exists in chat.html, including the one the default theme uses.
+func TestChatHTMLEnterKeyframes(t *testing.T) {
+	html := string(chatHTML)
+	doc, err := os.ReadFile("../theme/doc.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range enterKeyframes {
+		if !strings.Contains(html, "@keyframes "+name+" {") {
+			t.Errorf("chat.html missing @keyframes %s", name)
+		}
+		if !strings.Contains(string(doc), name) {
+			t.Errorf("internal/theme/doc.go does not list %s", name)
+		}
+	}
+	def := strings.Fields(string(theme.Default().Effects.Enter))
+	if len(def) == 0 || !strings.Contains(html, "@keyframes "+def[0]+" {") {
+		t.Errorf("chat.html missing the default enter keyframe %v", def)
+	}
+}
+
+// TestChatHTMLThemeScript checks the script hooks for hash colors and
+// expire: role classes must still beat the per-row name color, and expire
+// timers must skip rows that cap or chat_flush already removed.
+func TestChatHTMLThemeScript(t *testing.T) {
+	html := string(chatHTML)
+	for _, want := range []string{
+		"color: var(--chat-name-color, var(--chat-colors-usernames-first));",
+		".author.owner { color: var(--chat-colors-roles-owner-name); }",
+		".author.moderator { color: var(--chat-colors-roles-moderator-name); }",
+		"div.style.setProperty('--chat-name-color', color);",
+		"function nameHash(name)",
+		".message-row.expiring {",
+		"scheduleExpire(div);",
+		"if (!row.isConnected) return;",
+		"if (row.isConnected) row.remove();",
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("chat.html missing %q", want)
+		}
 	}
 }
