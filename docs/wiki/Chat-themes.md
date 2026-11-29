@@ -20,10 +20,10 @@ No `theme` query, or an unknown name, uses `default`. Other query parameters are
 
 One theme file targets one canvas size. The two `try-to-play-dark` files differ only in sizes. Pick the one that matches the **Base (Canvas) Resolution** in OBS **Settings → Video**.
 
-The `try-to-play-dark` themes have no row background. Add `transparent=1` so the page sits over your stream:
+The `try-to-play-dark` themes have no row background and a transparent page, so the chat sits over your stream as is. Add `transparent=0` to put it on the theme's dark page color instead:
 
 ```text
-http://127.0.0.1:8080/obs/chat?theme=try-to-play-dark-1080&transparent=1
+http://127.0.0.1:8080/obs/chat?theme=try-to-play-dark-1080&transparent=0
 ```
 
 ## Pick a theme in Home
@@ -107,7 +107,8 @@ A full example (this is `try-to-play-dark-1080`):
   },
   "row": {"background": "transparent", "padding": 0, "radius": 0},
   "avatar": false,
-  "effects": {"text_shadow": "0 2px 6px rgba(0, 0, 0, 0.6)", "enter": "slideUp 0.2s ease-out", "expire_seconds": 0}
+  "effects": {"text_shadow": "0 2px 6px rgba(0, 0, 0, 0.6)", "enter": "slideUp 0.2s ease-out", "expire_seconds": 0},
+  "page": {"background": "#1a0f06", "transparent": true}
 }
 ```
 
@@ -147,6 +148,8 @@ A size given as a number is in pixels: `22` means `22px`. A string is used as wr
 | `effects.text_shadow` | Text CSS `text-shadow`, or `none` | `none` |
 | `effects.enter` | Animation for a new row | `slideDown 0.3s ease` |
 | `effects.expire_seconds` | Seconds before a row fades out; `0` is never | `0` |
+| `page.background` | Page background color when the page is not transparent | `#18181b` |
+| `page.transparent` | `true` drops the page background so the scene shows through | `false` |
 
 The `Inter` font is not shipped. If the system has no Inter, text uses the system UI font.
 
@@ -166,6 +169,10 @@ The `Inter` font is not shipped. If the system has no Inter, text uses the syste
 | `none` | No animation |
 
 Examples: `"slideDown 0.3s ease"`, `"slideUp 0.2s ease-out"`, `"fadeIn 0.5s"`, `"none"`.
+
+### Page background
+
+`page.transparent` decides whether the page has a fill. `page.background` is that fill. The URL can override the theme: `transparent=1` always makes the page transparent, and `transparent=0` always uses `page.background`. See [Chat URL](Chat-URL).
 
 ### Expire
 

@@ -30,7 +30,8 @@ const fixture = `{
   },
   "row": {"background": "transparent", "padding": 0, "radius": 0},
   "avatar": false,
-  "effects": {"text_shadow": "0 2px 6px rgba(0, 0, 0, 0.6)", "enter": "slideDown 0.2s ease-out", "expire_seconds": 90}
+  "effects": {"text_shadow": "0 2px 6px rgba(0, 0, 0, 0.6)", "enter": "slideDown 0.2s ease-out", "expire_seconds": 90},
+  "page": {"background": "#1a0f06", "transparent": true}
 }`
 
 func TestStoreThemeFixture(t *testing.T) {
@@ -55,6 +56,7 @@ func TestStoreThemeFixture(t *testing.T) {
 		{string(th.Row.Background), "transparent"},
 		{string(th.Row.Padding), "0px"},
 		{string(th.Effects.Enter), "slideDown 0.2s ease-out"},
+		{string(th.Page.Background), "#1a0f06"},
 	}
 	for i, c := range checks {
 		if c.got != c.want {
@@ -63,6 +65,9 @@ func TestStoreThemeFixture(t *testing.T) {
 	}
 	if th.Avatar {
 		t.Error("avatar: want false")
+	}
+	if !th.Page.Transparent {
+		t.Error("page.transparent: want true")
 	}
 	if th.Effects.ExpireSeconds != 90 {
 		t.Errorf("expire: got %v", th.Effects.ExpireSeconds)
@@ -210,6 +215,8 @@ func TestDefaultMatchesClassicLook(t *testing.T) {
 		"--chat-effects-text-shadow: none;",
 		"--chat-effects-enter: slideDown 0.3s ease;",
 		"--chat-effects-expire-seconds: 0;",
+		"--chat-page-background: #18181b;",
+		"--chat-page-fill: #18181b;",
 	} {
 		if !strings.Contains(css, want) {
 			t.Errorf("missing %q in\n%s", want, css)
@@ -254,6 +261,8 @@ func TestCSSImportsAndVariables(t *testing.T) {
 		"--chat-avatar-display: none;",
 		"--chat-effects-text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);",
 		"--chat-effects-expire-seconds: 90;",
+		"--chat-page-background: #1a0f06;",
+		"--chat-page-fill: transparent;",
 	} {
 		if !strings.Contains(css, want) {
 			t.Errorf("missing %q in\n%s", want, css)
@@ -360,5 +369,31 @@ func TestCSSFamiliesEndWithEmojiFonts(t *testing.T) {
 		if n != 3 {
 			t.Errorf("want 3 family variables, got %d in\n%s", n, css)
 		}
+	}
+}
+
+func TestPageBackground(t *testing.T) {
+	th, err := Parse("x", []byte(`{"page":{"background":"#102030"}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	css := string(th.CSS(nil))
+	for _, want := range []string{"--chat-page-background: #102030;", "--chat-page-fill: #102030;"} {
+		if !strings.Contains(css, want) {
+			t.Errorf("missing %q in\n%s", want, css)
+		}
+	}
+	th, err = Parse("x", []byte(`{"page":{"transparent":true}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if th.Page.Background != "#18181b" {
+		t.Errorf("background: got %q, want default", th.Page.Background)
+	}
+	if css := string(th.CSS(nil)); !strings.Contains(css, "--chat-page-fill: transparent;") {
+		t.Errorf("want transparent fill in\n%s", css)
+	}
+	if _, err := Parse("x", []byte(`{"page":{"background":"red;}body{x"}}`)); !errors.Is(err, ErrInvalidValue) {
+		t.Errorf("unsafe background: got %v", err)
 	}
 }

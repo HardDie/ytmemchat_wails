@@ -16,12 +16,12 @@ Add query parameters after `?`, joined with `&`. Restart or refresh the Browser 
 
 | Parameter | Default | Values | What it changes |
 |---|---|---|---|
-| `transparent` | off (dark `#18181b` page background) | `1` or `true` | Makes the page background transparent so gameplay shows through. In `default`, message rows still have a light frosted panel. |
+| `transparent` | the theme's choice (`default`: dark `#18181b`; `try-to-play-dark`: transparent) | `1` / `true`, or `0` / `false` | `1` makes the page background transparent so gameplay shows through. `0` forces the theme's page color, even on a transparent theme. In `default`, message rows still have a light frosted panel. |
 | `fontSize` | the theme size (`16px` in `default`) | A CSS size **with a unit**, for example `20px` or `1.25rem` | Message text size (author name and body). Avatars stay 32px. |
 | `cap` | `100` | Positive integer, or `0` / `none` / `off` / `unlimited` | How many newest chat rows to keep. `0` and the named values mean no cap. |
 | `theme` | `default` | A theme name, such as `try-to-play-dark-1080` | Loads that chat theme. An unknown name uses `default`. `fontSize` still wins over the theme's size. See [Chat themes](Chat-themes). |
 
-`transparent=0`, empty values, and unknown names are ignored.
+Empty values and unknown names are ignored.
 
 On **Home**, the **Theme** list next to the Chat URL adds `theme` for you. Pick a theme, then **Copy**. The app saves your choice and restores it on the next launch. If the saved theme file is gone, the list shows `default` and the Chat URL has no `theme`; put the file back and click **Refresh** to get it again. Themes you add to the user folder show with a `user` marker. Click **Refresh** after adding a file, or **Open themes folder** to find the folder.
 
@@ -46,8 +46,10 @@ http://127.0.0.1:8080/obs/chat?transparent=1&fontSize=20px
 Built-in `try-to-play-dark` theme for a 1440p canvas, over the stream overlay (use `try-to-play-dark-1080` on a 1080p canvas):
 
 ```text
-http://127.0.0.1:8080/obs/chat?theme=try-to-play-dark-1440&transparent=1
+http://127.0.0.1:8080/obs/chat?theme=try-to-play-dark-1440
 ```
+
+The `try-to-play-dark` themes are already transparent. Add `transparent=0` to see them on their dark page color, for example in a normal browser.
 
 Keep every line (no cap):
 
@@ -59,7 +61,7 @@ http://127.0.0.1:8080/obs/chat?cap=none
 
 Put this URL in the Browser Source **URL** field. Leave **Custom CSS** empty unless you are adding extra rules. OBS already uses a transparent body in its default CSS.
 
-`transparent=1` drops ytmemchat’s own dark page fill. Without it, the source is an opaque rectangle even if OBS CSS is transparent.
+`transparent=1` drops ytmemchat’s own page fill. With an opaque theme such as `default` and no `transparent=1`, the source is an opaque rectangle even if OBS CSS is transparent.
 
 After editing the URL, click **Refresh cache of current page** on the source if the old look sticks.
 

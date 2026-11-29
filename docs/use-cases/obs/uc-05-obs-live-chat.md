@@ -23,6 +23,7 @@
 * **1c. `?theme=<name>`:** the page links that theme CSS server side. See [UC-24](uc-24-chat-theme.md).
 * **1d. Unknown or invalid `theme`:** the page links `default`.
 * **1e. `?textColor=`:** removed and ignored; the theme sets text color.
+* **1f. `?transparent=0` (or `false`):** the page adds `body.opaque`; it beats a transparent theme.
 
 ## Postconditions
 

@@ -5,11 +5,6 @@
     <meta name="referrer" content="no-referrer">
     <title>ytmemchat</title>
     <style>
-        /* Page background; not part of a theme. */
-        :root {
-            --bg-color: #18181b;
-        }
-
         /* Theme variables: the default theme (internal/theme Default). */
         :root {
             --chat-fonts-username-family: 'Inter', -apple-system, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
@@ -43,18 +38,22 @@
             --chat-effects-text-shadow: none;
             --chat-effects-enter: slideDown 0.3s ease;
             --chat-effects-expire-seconds: 0;
+            --chat-page-background: #18181b;
+            --chat-page-fill: #18181b;
         }
 
         body {
             font-family: var(--chat-fonts-message-family);
             font-weight: var(--chat-fonts-message-weight);
-            background-color: var(--bg-color);
+            background-color: var(--chat-page-fill);
             color: var(--chat-colors-message);
             margin: 0;
             overflow: hidden;
         }
 
+        /* ?transparent= beats the theme page.transparent. */
         body.transparent { background-color: transparent !important; }
+        body.opaque { background-color: var(--chat-page-background) !important; }
 
         #chat-container {
             display: flex;
@@ -204,8 +203,11 @@
         document.documentElement.style.setProperty('--chat-sizes-message', params.get('fontSize'));
         document.documentElement.style.setProperty('--chat-sizes-username', params.get('fontSize'));
     }
-    if (params.get('transparent') === '1' || params.get('transparent') === 'true') {
+    const transparent = params.get('transparent');
+    if (transparent === '1' || transparent === 'true') {
         document.body.classList.add('transparent');
+    } else if (transparent === '0' || transparent === 'false') {
+        document.body.classList.add('opaque');
     }
     </script>
 

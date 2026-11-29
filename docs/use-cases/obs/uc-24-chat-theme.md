@@ -40,6 +40,9 @@
 * **12b. Emoji in a line:** theme fonts have no emoji glyphs.
 * **12c. Same case:** the font list ends with system color emoji fonts, so emoji render there.
 * **Edit a user theme:** files are read per request; an OBS refresh shows the change.
+* **12d. Theme `page.transparent` true:** the page has no fill; OBS shows the scene below.
+* **12e. `?transparent=1` set:** the page is transparent whatever the theme says.
+* **12f. `?transparent=0` set:** the page uses the theme `page.background` color.
 
 ## Postconditions
 

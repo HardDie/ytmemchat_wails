@@ -43,7 +43,8 @@
 //	  "row": {"background": "transparent", "padding": 0, "radius": 0},
 //	  "avatar": false,
 //	  "effects": {"text_shadow": "0 2px 6px rgba(0, 0, 0, 0.6)",
-//	              "enter": "slideDown 0.3s ease", "expire_seconds": 90}
+//	              "enter": "slideDown 0.3s ease", "expire_seconds": 90},
+//	  "page": {"background": "#18181b", "transparent": true}
 //	}
 //
 // effects.enter is a CSS animation shorthand; its keyframe name must exist
@@ -57,6 +58,10 @@
 //
 // effects.expire_seconds 0 means rows never expire. Above 0, each row
 // fades out over 400ms after that many seconds and is then removed.
+//
+// page.transparent true drops the page background, so OBS shows the
+// scene below. page.background is the opaque page color. The chat URL
+// query transparent=1 or transparent=0 overrides page.transparent.
 //
 // colors.usernames is a list. The chat page picks one entry per viewer by
 // a stable hash of the author name, so one viewer keeps one color. Owner
@@ -100,6 +105,8 @@
 //	--chat-effects-text-shadow
 //	--chat-effects-enter
 //	--chat-effects-expire-seconds      unitless number, 0 = off
+//	--chat-page-background             opaque page color
+//	--chat-page-fill                   page background: transparent, or page.background
 //
 // Every family variable lists the theme family, then -apple-system and
 // sans-serif for text, then the color emoji fonts. Emoji glyphs are not in

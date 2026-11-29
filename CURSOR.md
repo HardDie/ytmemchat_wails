@@ -158,6 +158,9 @@ Chat query `?transparent=1`:
 14. Chat `?theme=<name>` links that theme's CSS server side, after the defaults.
 15. Empty, invalid, or unknown `theme` links `default` (logged at debug).
 16. `fontSize` still beats the theme; it is an inline style on `<html>`.
+17. The theme `page` key sets the page fill: `background` color and `transparent`.
+18. `?transparent=1` (or `true`) forces a transparent page over any theme.
+19. `?transparent=0` (or `false`) forces the theme `page.background` color.
 17. The overlay page has no theme.
 18. Chat name color: stable hash of `authorName` over `--chat-colors-usernames`.
 19. The hash color is `--chat-name-color` on the row; owner and moderator classes win.

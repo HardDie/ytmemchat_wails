@@ -68,7 +68,8 @@ func TestChatHTMLEnterKeyframes(t *testing.T) {
 
 // TestChatHTMLThemeScript checks the script hooks for hash colors and
 // expire: role classes must still beat the per-row name color, and expire
-// timers must skip rows that cap or chat_flush already removed.
+// timers must skip rows that cap or chat_flush already removed. The
+// transparent query must beat the theme page fill both ways.
 func TestChatHTMLThemeScript(t *testing.T) {
 	html := string(chatHTML)
 	for _, want := range []string{
@@ -81,6 +82,10 @@ func TestChatHTMLThemeScript(t *testing.T) {
 		"scheduleExpire(div);",
 		"if (!row.isConnected) return;",
 		"if (row.isConnected) row.remove();",
+		"body.transparent { background-color: transparent !important; }",
+		"body.opaque { background-color: var(--chat-page-background) !important; }",
+		"document.body.classList.add('transparent');",
+		"document.body.classList.add('opaque');",
 	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("chat.html missing %q", want)

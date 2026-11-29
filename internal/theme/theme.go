@@ -131,6 +131,14 @@ type Row struct {
 	Radius Length `json:"radius"`
 }
 
+// Page styles the page behind the rows under the "page" key.
+type Page struct {
+	// Background is the page CSS background color when it is opaque.
+	Background Value `json:"background"`
+	// Transparent drops the page background so OBS shows what is below.
+	Transparent bool `json:"transparent"`
+}
+
 // Effects groups motion and shadow under the "effects" key.
 type Effects struct {
 	// TextShadow is a CSS text-shadow, or "none".
@@ -157,6 +165,8 @@ type Theme struct {
 	Avatar bool `json:"avatar"`
 	// Effects holds shadow and animation settings.
 	Effects Effects `json:"effects"`
+	// Page styles the page background.
+	Page Page `json:"page"`
 }
 
 // DefaultName is the name of the theme that matches the classic look.
@@ -204,6 +214,7 @@ func Default() *Theme {
 			Enter:         "slideDown 0.3s ease",
 			ExpireSeconds: 0,
 		},
+		Page: Page{Background: "#18181b"},
 	}
 }
 
@@ -261,6 +272,7 @@ func (t *Theme) fields() []field {
 		{"row-radius", l(&t.Row.Radius)},
 		{"effects-text-shadow", s(&t.Effects.TextShadow)},
 		{"effects-enter", s(&t.Effects.Enter)},
+		{"page-background", s(&t.Page.Background)},
 	}
 }
 
@@ -375,6 +387,11 @@ func (t *Theme) CSS(fontURL func(family string) string) []byte {
 	fmt.Fprintf(&b, "  --chat-avatar-display: %s;\n", display)
 	fmt.Fprintf(&b, "  --chat-effects-expire-seconds: %s;\n",
 		strconv.FormatFloat(t.Effects.ExpireSeconds, 'f', -1, 64))
+	fill := string(t.Page.Background)
+	if t.Page.Transparent {
+		fill = "transparent"
+	}
+	fmt.Fprintf(&b, "  --chat-page-fill: %s;\n", fill)
 	b.WriteString("}\n")
 	return b.Bytes()
 }
