@@ -1,0 +1,28 @@
+{
+  "fonts": {
+    "username": {"family": "Inter", "weight": 700},
+    "message": {"family": "Inter", "weight": 400},
+    "badge": {"family": "Inter", "weight": 400,
+              "letter_spacing": "normal", "transform": "uppercase"}
+  },
+  "sizes": {
+    "message": 16,
+    "username": 16,
+    "badge": "0.7em",
+    "line_height": "normal",
+    "message_gap": 12,
+    "badge_padding": "2px 5px",
+    "badge_radius": 4
+  },
+  "colors": {
+    "message": "#efeff1",
+    "usernames": ["#9147ff"],
+    "roles": {
+      "owner": {"name": "#9147ff", "badge_bg": "#ffd700", "badge_text": "#000000"},
+      "moderator": {"name": "#9147ff", "badge_bg": "#e91916", "badge_text": "#efeff1"}
+    }
+  },
+  "row": {"background": "rgba(255, 255, 255, 0.2)", "padding": 8, "radius": 6},
+  "avatar": true,
+  "effects": {"text_shadow": "none", "enter": "slideDown 0.3s ease", "expire_seconds": 0}
+}

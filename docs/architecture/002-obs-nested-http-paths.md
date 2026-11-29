@@ -39,11 +39,11 @@ Use option 2.
 4. Do not register console aliases unless a migration shim is requested later.
 5. Optional `?transparent=1` on `/obs/chat` maps to the existing transparent body class.
 6. Optional `?fontSize=` on `/obs/chat` (CSS size with a unit).
-7. Optional `?textColor=` on `/obs/chat` (hex without `#`).
+7. Chat `?textColor=` is removed ([033](033-obs-chat-themes.md)).
 8. Overlay query is `debugAudio` only ([024](024-obs-html-audio-sticker.md)).
 9. Overlay `?debugAudio=1` shows the audio debug square ([024](024-obs-html-audio-sticker.md)).
 10. Chat `?cap=` ([022](022-obs-html-chat-cap.md)).
-11. Chat `textColor` may include `#`.
+11. Chat text color comes from the theme ([033](033-obs-chat-themes.md)).
 12. `?v=` is the running app version ([026](026-obs-html-version-query.md)).
 
 ## Consequences

@@ -5,17 +5,51 @@
     <meta name="referrer" content="no-referrer">
     <title>ytmemchat</title>
     <style>
+        /* Page background; not part of a theme. */
         :root {
             --bg-color: #18181b;
-            --text-color: #efeff1;
-            --accent-color: #9147ff;
-            --font-size: 16px;
+        }
+
+        /* Theme variables: the default theme (internal/theme Default). */
+        :root {
+            --chat-fonts-username-family: 'Inter', -apple-system, sans-serif;
+            --chat-fonts-username-weight: 700;
+            --chat-fonts-message-family: 'Inter', -apple-system, sans-serif;
+            --chat-fonts-message-weight: 400;
+            --chat-fonts-badge-family: 'Inter', -apple-system, sans-serif;
+            --chat-fonts-badge-weight: 400;
+            --chat-fonts-badge-letter-spacing: normal;
+            --chat-fonts-badge-transform: uppercase;
+            --chat-sizes-message: 16px;
+            --chat-sizes-username: 16px;
+            --chat-sizes-badge: 0.7em;
+            --chat-sizes-line-height: normal;
+            --chat-sizes-message-gap: 12px;
+            --chat-sizes-badge-padding: 2px 5px;
+            --chat-sizes-badge-radius: 4px;
+            --chat-colors-message: #efeff1;
+            --chat-colors-usernames: #9147ff;
+            --chat-colors-usernames-first: #9147ff;
+            --chat-colors-roles-owner-name: #9147ff;
+            --chat-colors-roles-owner-badge-bg: #ffd700;
+            --chat-colors-roles-owner-badge-text: #000000;
+            --chat-colors-roles-moderator-name: #9147ff;
+            --chat-colors-roles-moderator-badge-bg: #e91916;
+            --chat-colors-roles-moderator-badge-text: #efeff1;
+            --chat-row-background: rgba(255, 255, 255, 0.2);
+            --chat-row-padding: 8px;
+            --chat-row-radius: 6px;
+            --chat-avatar-display: block;
+            --chat-effects-text-shadow: none;
+            --chat-effects-enter: slideDown 0.3s ease;
+            --chat-effects-expire-seconds: 0;
         }
 
         body {
-            font-family: 'Inter', -apple-system, sans-serif;
+            font-family: var(--chat-fonts-message-family);
+            font-weight: var(--chat-fonts-message-weight);
             background-color: var(--bg-color);
-            color: var(--text-color);
+            color: var(--chat-colors-message);
             margin: 0;
             overflow: hidden;
         }
@@ -44,26 +78,29 @@
         .message-row {
             display: flex;
             align-items: flex-start;
-            margin-bottom: 12px;
+            margin-bottom: var(--chat-sizes-message-gap);
             /* New row fades in at the bottom. */
-            animation: slideDown 0.3s ease;
-            background: rgba(255, 255, 255, 0.2);
-            padding: 8px;
-            border-radius: 6px;
+            animation: var(--chat-effects-enter);
+            background: var(--chat-row-background);
+            padding: var(--chat-row-padding);
+            border-radius: var(--chat-row-radius);
             flex-shrink: 0;
             transition: opacity 0.2s ease-in;
         }
 
         .avatar {
+            display: var(--chat-avatar-display);
             width: 32px;
             height: 32px;
             border-radius: 50%;
             margin-right: 12px;
-            border: 1px solid var(--accent-color);
+            border: 1px solid var(--chat-colors-usernames-first);
         }
 
         .content {
-            font-size: var(--font-size);
+            font-size: var(--chat-sizes-message);
+            line-height: var(--chat-sizes-line-height);
+            text-shadow: var(--chat-effects-text-shadow);
 
             /* This is the magic line */
             word-break: break-word;
@@ -74,18 +111,38 @@
         }
 
         .author {
-            font-weight: 700;
-            color: var(--accent-color);
+            font-family: var(--chat-fonts-username-family);
+            font-weight: var(--chat-fonts-username-weight);
+            font-size: var(--chat-sizes-username);
+            color: var(--chat-colors-usernames-first);
             margin-right: 8px;
         }
 
+        .author.moderator { color: var(--chat-colors-roles-moderator-name); }
+
+        /* Owner wins when a line has both roles. */
+        .author.owner { color: var(--chat-colors-roles-owner-name); }
+
         .badge {
-            font-size: 0.7em;
-            padding: 2px 5px;
-            border-radius: 4px;
-            background: #e91916;
+            font-family: var(--chat-fonts-badge-family);
+            font-weight: var(--chat-fonts-badge-weight);
+            letter-spacing: var(--chat-fonts-badge-letter-spacing);
+            text-transform: var(--chat-fonts-badge-transform);
+            /* em is relative to the message size on .content. */
+            font-size: var(--chat-sizes-badge);
+            padding: var(--chat-sizes-badge-padding);
+            border-radius: var(--chat-sizes-badge-radius);
             margin-right: 5px;
-            text-transform: uppercase;
+        }
+
+        .badge.owner {
+            background: var(--chat-colors-roles-owner-badge-bg);
+            color: var(--chat-colors-roles-owner-badge-text);
+        }
+
+        .badge.moderator {
+            background: var(--chat-colors-roles-moderator-badge-bg);
+            color: var(--chat-colors-roles-moderator-badge-text);
         }
 
         @keyframes slideDown {
@@ -122,14 +179,9 @@
     /* <====== Appearance ======> */
     const params = new URLSearchParams(window.location.search);
     if (params.get('fontSize')) {
-        document.documentElement.style.setProperty('--font-size', params.get('fontSize'));
-    }
-    if (params.get('textColor')) {
-        let textColor = params.get('textColor');
-        if (textColor.charAt(0) !== '#') {
-            textColor = '#' + textColor;
-        }
-        document.documentElement.style.setProperty('--text-color', textColor);
+        /* Inline on <html>, so it beats any theme stylesheet. */
+        document.documentElement.style.setProperty('--chat-sizes-message', params.get('fontSize'));
+        document.documentElement.style.setProperty('--chat-sizes-username', params.get('fontSize'));
     }
     if (params.get('transparent') === '1' || params.get('transparent') === 'true') {
         document.body.classList.add('transparent');
@@ -181,14 +233,16 @@
         content.className = 'content';
         if (msg.isOwner) {
             debugStep('buildContentElement: host');
-            content.innerHTML += '<span class="badge" style="background:#ffd700; color:black">Host</span>';
+            content.innerHTML += '<span class="badge owner">Host</span>';
         }
         if (msg.isModerator) {
             debugStep('buildContentElement: moderator');
-            content.innerHTML += '<span class="badge">Mod</span>';
+            content.innerHTML += '<span class="badge moderator">Mod</span>';
         }
         const authorSpan = document.createElement('span');
         authorSpan.className = 'author';
+        if (msg.isModerator) authorSpan.classList.add('moderator');
+        if (msg.isOwner) authorSpan.classList.add('owner');
         authorSpan.textContent = msg.authorName + ": ";
         const textSpan = document.createElement('span');
         textSpan.className = 'text';

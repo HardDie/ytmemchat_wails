@@ -23,7 +23,7 @@ Query parameters:
 
 - `transparent`
 - `fontSize`
-- `textColor`
+- `cap`
 ```
 
 Two or three short facts stay sentences:

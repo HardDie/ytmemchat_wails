@@ -146,6 +146,9 @@ Chat query `?transparent=1`:
 8. `?debugAudio=1` shows the debug square (off by default).
 9. `?v=` is the running app version (tag, or commit when untagged).
 10. Chat and overlay `script.js` use the same `v`.
+11. Chat `?fontSize=` sets the message and username size.
+12. `?textColor=` is removed; the theme sets text color ([033](docs/architecture/033-obs-chat-themes.md)).
+13. Chat styles are `--chat-…` CSS variables; `:root` holds the `default` theme.
 
 **Chat WS payload** (same as `ytmemchat/internal/chat/contract.go`, plus control `type`)
 
@@ -520,6 +523,7 @@ Official Wails layout:
 │   ├── alerts/               # command match + media file server
 │   ├── tts/
 │   ├── theme/                # chat theme JSON + font folders → CSS variables
+│   │   └── builtin/          # embedded themes/ (and later fonts/); theme.Builtin()
 │   └── secret/               # OS keychain for the YouTube API key
 ├── pkg/
 │   ├── archive/              # zip of one named document plus selected files

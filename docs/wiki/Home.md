@@ -10,7 +10,7 @@ ytmemchat reads YouTube live chat and drives an OBS overlay: on-stream messages,
 
 ## OBS
 
-* [Chat URL](Chat-URL) — OBS Browser Source query parameters (`transparent`, `fontSize`, `textColor`, `cap`). `v` is added by the app.
+* [Chat URL](Chat-URL) — OBS Browser Source query parameters (`transparent`, `fontSize`, `cap`). `v` is added by the app.
 
 ## Setup
 

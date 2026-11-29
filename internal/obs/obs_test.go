@@ -92,8 +92,16 @@ func TestIndexAndOBSPages(t *testing.T) {
 	if !strings.Contains(string(cb), "debug: received message") {
 		t.Fatal("chat html must log received messages when debug is set")
 	}
-	if !strings.Contains(string(cb), `textColor.charAt(0) !== '#'`) {
-		t.Fatal("chat html must accept textColor with or without #")
+	if strings.Contains(string(cb), "textColor") {
+		t.Fatal("chat html must not read the removed textColor query")
+	}
+	for _, v := range []string{"--chat-sizes-message", "--chat-sizes-username"} {
+		if !strings.Contains(string(cb), "setProperty('"+v+"', params.get('fontSize'))") {
+			t.Fatalf("fontSize must set %s", v)
+		}
+	}
+	if strings.Contains(string(cb), `class="badge" style=`) {
+		t.Fatal("chat html badges must use role classes, not inline style")
 	}
 
 	ov, err := http.Get(ts.URL + PathOverlay)

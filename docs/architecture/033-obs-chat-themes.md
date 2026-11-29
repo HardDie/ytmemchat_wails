@@ -58,6 +58,8 @@ Use options 2 and 4.
    1. `internal/theme` loads themes and fonts from `fs.FS` sources.
    2. It renders CSS and has no HTTP or Wails code.
    3. `internal/obs` serves it.
+   4. `theme.Builtin()` embeds `internal/theme/builtin/` (`themes/`, later `fonts/`).
+   5. `chat.html` `:root` holds the `default` values as `--chat-…` variables.
 
 ## Consequences
 
