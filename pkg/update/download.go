@@ -1,6 +1,7 @@
 package update
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
@@ -8,6 +9,8 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"sync/atomic"
+	"time"
 )
 
 // Download fetches the archive from the last Check and verifies SHA-256.
@@ -52,7 +55,9 @@ func (c *Client) Download() error {
 }
 
 func (c *Client) getBytes(url string, limit int64) ([]byte, error) {
-	req, err := http.NewRequest(http.MethodGet, url, nil)
+	ctx, cancel := context.WithTimeout(context.Background(), requestTimeout)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -68,8 +73,24 @@ func (c *Client) getBytes(url string, limit int64) ([]byte, error) {
 	return io.ReadAll(io.LimitReader(res.Body, limit))
 }
 
-func (c *Client) getFile(url, dest string) error {
-	req, err := http.NewRequest(http.MethodGet, url, nil)
+// getFile streams url into dest with no overall deadline.
+// It aborts with ErrStalled when no bytes arrive for the stall window.
+func (c *Client) getFile(url, dest string) (err error) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var stalled atomic.Bool
+	stall := c.stallWindow()
+	timer := time.AfterFunc(stall, func() {
+		stalled.Store(true)
+		cancel()
+	})
+	defer timer.Stop()
+	defer func() {
+		if err != nil && stalled.Load() {
+			err = ErrStalled
+		}
+	}()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return err
 	}
@@ -91,9 +112,11 @@ func (c *Client) getFile(url, dest string) error {
 		w = &progressWriter{w: f, total: res.ContentLength, fn: c.Progress}
 		c.Progress(0, res.ContentLength)
 	}
-	n, err := io.Copy(w, io.LimitReader(res.Body, maxAssetBytes+1))
+	body := &stallReader{r: res.Body, timer: timer, stall: stall}
+	n, err := io.Copy(w, io.LimitReader(body, maxAssetBytes+1))
 	closeErr := f.Close()
 	if err != nil {
+		_ = os.Remove(dest)
 		return err
 	}
 	if closeErr != nil {
@@ -104,6 +127,28 @@ func (c *Client) getFile(url, dest string) error {
 		return fmt.Errorf("update: archive too large")
 	}
 	return nil
+}
+
+func (c *Client) stallWindow() time.Duration {
+	if c.stall > 0 {
+		return c.stall
+	}
+	return stallTimeout
+}
+
+// stallReader pushes the stall deadline back on every read that returns bytes.
+type stallReader struct {
+	r     io.Reader
+	timer *time.Timer
+	stall time.Duration
+}
+
+func (s *stallReader) Read(b []byte) (int, error) {
+	n, err := s.r.Read(b)
+	if n > 0 {
+		s.timer.Reset(s.stall)
+	}
+	return n, err
 }
 
 // progressWriter counts bytes written and reports them.

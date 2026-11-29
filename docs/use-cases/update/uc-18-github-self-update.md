@@ -23,6 +23,8 @@
 * **Download in progress:** a bar shows percent and MB received.
   * Unknown size shows MB only, with a pulsing bar.
   * After the last byte it reads "Verifying SHA-256…".
+* **Slow connection:** Download keeps going as long as bytes arrive.
+* **Download stalls:** 60 s with no bytes fails it; the partial file is removed.
 
 ## Postconditions
 

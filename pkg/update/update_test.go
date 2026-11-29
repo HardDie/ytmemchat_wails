@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func testClient(current string) *Client {
@@ -317,4 +318,49 @@ func writeZipDir(path, name string, body []byte) error {
 		return err
 	}
 	return zw.Close()
+}
+
+func TestGetFile_slowButSteady(t *testing.T) {
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fl := w.(http.Flusher)
+		for i := 0; i < 6; i++ {
+			_, _ = w.Write([]byte("x"))
+			fl.Flush()
+			time.Sleep(40 * time.Millisecond)
+		}
+	}))
+	defer ts.Close()
+	c := testClient("v1.0.0")
+	c.stall = 100 * time.Millisecond
+	dest := filepath.Join(t.TempDir(), "a.zip")
+	if err := c.getFile(ts.URL, dest); err != nil {
+		t.Fatalf("total time > stall window must not fail: %v", err)
+	}
+	b, err := os.ReadFile(dest)
+	if err != nil || string(b) != "xxxxxx" {
+		t.Fatalf("got %q, %v", b, err)
+	}
+}
+
+func TestGetFile_stalled(t *testing.T) {
+	release := make(chan struct{})
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("x"))
+		w.(http.Flusher).Flush()
+		select {
+		case <-release:
+		case <-r.Context().Done():
+		}
+	}))
+	defer ts.Close()
+	defer close(release)
+	c := testClient("v1.0.0")
+	c.stall = 100 * time.Millisecond
+	dest := filepath.Join(t.TempDir(), "a.zip")
+	if err := c.getFile(ts.URL, dest); !errors.Is(err, ErrStalled) {
+		t.Fatalf("err = %v", err)
+	}
+	if _, err := os.Stat(dest); !os.IsNotExist(err) {
+		t.Fatalf("partial file kept: %v", err)
+	}
 }

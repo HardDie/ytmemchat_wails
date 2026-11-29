@@ -1,6 +1,7 @@
 package update
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -66,7 +67,9 @@ func (c *Client) Check() (Status, error) {
 
 func (c *Client) fetchLatest() (ghRelease, error) {
 	u := strings.TrimRight(c.API, "/") + "/repos/" + c.Owner + "/" + c.Repo + "/releases/latest"
-	req, err := http.NewRequest(http.MethodGet, u, nil)
+	ctx, cancel := context.WithTimeout(context.Background(), requestTimeout)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 	if err != nil {
 		return ghRelease{}, err
 	}

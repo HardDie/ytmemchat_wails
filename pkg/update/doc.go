@@ -15,6 +15,16 @@ import (
 
 const maxAssetBytes = 200 << 20
 
+// requestTimeout bounds the small GitHub calls (release JSON, SHA256SUMS).
+const requestTimeout = 60 * time.Second
+
+// stallTimeout aborts the archive download after this long with no bytes.
+// The archive itself has no overall deadline.
+const stallTimeout = 60 * time.Second
+
+// ErrStalled is returned when the archive stops sending bytes.
+var ErrStalled = fmt.Errorf("update: download stalled")
+
 // ErrNoAsset is returned when this OS/arch has no release archive.
 var ErrNoAsset = fmt.Errorf("update: no archive for this OS")
 
@@ -64,6 +74,7 @@ type Status struct {
 // Client talks to GitHub and stages a verified archive.
 type Client struct {
 	// HTTP calls GitHub. Nil uses http.DefaultClient.
+	// Leave Timeout unset: it would cap the whole archive download.
 	HTTP *http.Client
 	// API is the GitHub API root. New sets https://api.github.com.
 	API string
@@ -92,6 +103,7 @@ type Client struct {
 	// Nil skips reporting.
 	Progress func(done, total int64)
 
+	stall    time.Duration
 	last     Status
 	assetURL string
 	sumsURL  string
@@ -110,7 +122,7 @@ func New(cfg Config) *Client {
 		ua = "update"
 	}
 	return &Client{
-		HTTP:      &http.Client{Timeout: 60 * time.Second},
+		HTTP:      &http.Client{},
 		API:       "https://api.github.com",
 		Owner:     strings.TrimSpace(cfg.Owner),
 		Repo:      strings.TrimSpace(cfg.Repo),

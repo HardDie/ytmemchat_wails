@@ -327,6 +327,9 @@ Idiomatic pattern:
        2. The binding emits Wails event `update:progress` with `{done, total}`.
        3. It sends at most one event per 100 ms, plus the first and the last.
        4. The Update pane shows a bar with percent and MB.
+       5. The archive download has no overall deadline.
+       6. It fails with `ErrStalled` after 60 s with no bytes.
+       7. Release JSON and `SHA256SUMS.txt` keep a 60 s request timeout.
 7. **What belongs here**
    1. Stream ID (required to Start).
    2. Optional YouTube API key.
