@@ -2,10 +2,13 @@
   import { onMount } from 'svelte'
   import { AppVersion } from '../wailsjs/go/sidebar/Sidebar.js'
   import {
+    ChatURLWithTheme,
+    GetChatThemes,
     GetOBSStatus,
     GetRunStatus,
     InterruptTTS,
     LookupLatestStream,
+    OpenThemesFolder,
     Start,
     Stop,
   } from '../wailsjs/go/home/Home.js'
@@ -62,6 +65,9 @@
   let starting = false
   let lookingUp = false
   let obs: home.OBSStatus | null = null
+  let chatThemes: home.ChatTheme[] = []
+  let chatTheme = 'default'
+  let chatUrl = ''
   let run: home.RunStatus | null = null
   let appVersion = ''
   let updateStatus: updateModels.Status | null = null
@@ -118,6 +124,36 @@
 
   async function refreshOBS(): Promise<void> {
     obs = await GetOBSStatus()
+    chatUrl = await ChatURLWithTheme(chatTheme)
+  }
+
+  async function refreshThemes(): Promise<void> {
+    try {
+      chatThemes = (await GetChatThemes()) ?? []
+      if (!chatThemes.some((t) => t.name === chatTheme)) {
+        chatTheme = 'default'
+      }
+      chatUrl = await ChatURLWithTheme(chatTheme)
+    } catch (e) {
+      notify(String(e), 'err')
+    }
+  }
+
+  async function pickChatTheme(name: string): Promise<void> {
+    chatTheme = name
+    try {
+      chatUrl = await ChatURLWithTheme(name)
+    } catch (e) {
+      notify(String(e), 'err')
+    }
+  }
+
+  async function openThemesFolder(): Promise<void> {
+    try {
+      await OpenThemesFolder()
+    } catch (e) {
+      notify(String(e), 'err')
+    }
   }
 
   async function refreshRun(): Promise<void> {
@@ -144,6 +180,7 @@
       appVersion = ver || 'dev'
       await refreshOBS()
       await refreshRun()
+      await refreshThemes()
     } catch (e) {
       notify(String(e), 'err')
     }
@@ -211,7 +248,7 @@
   }
 
   function copyChat(): void {
-    if (obs) copy(obs.chatUrl)
+    if (obs) copy(chatUrl || obs.chatUrl)
   }
 
   function copyOverlay(): void {
@@ -401,7 +438,7 @@
       {:else if page === 'update'}
         <UpdatePane current={appVersion} status={updateStatus} busy={updateBusy} downloaded={updateDownloaded} onCheck={checkUpdate} onDownload={downloadUpdate} onApply={applyUpdate} onOpen={openReleases} />
       {:else}
-        <HomePane {run} {obs} {streamId} {apiKey} {starting} {lookingUp} interruptHotkeyEnabled={interruptHotkeyEnabled} interruptHotkeyChord={interruptHotkeyChord} interruptHotkeyError={interruptHotkeyError} onStart={start} onStop={stop} onInterrupt={interruptTTS} onLookup={lookupLatest} onCopyChat={copyChat} onCopyOverlay={copyOverlay} />
+        <HomePane {run} {obs} {streamId} {apiKey} {starting} {lookingUp} interruptHotkeyEnabled={interruptHotkeyEnabled} interruptHotkeyChord={interruptHotkeyChord} interruptHotkeyError={interruptHotkeyError} onStart={start} onStop={stop} onInterrupt={interruptTTS} onLookup={lookupLatest} onCopyChat={copyChat} onCopyOverlay={copyOverlay} {chatUrl} {chatThemes} {chatTheme} onChatTheme={pickChatTheme} onRefreshThemes={refreshThemes} onOpenThemes={openThemesFolder} />
       {/if}
     </div>
 

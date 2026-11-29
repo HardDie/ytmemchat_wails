@@ -122,6 +122,22 @@ export namespace configuration {
 
 export namespace home {
 	
+	export class ChatTheme {
+	    name: string;
+	    builtin: boolean;
+	    user: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new ChatTheme(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.builtin = source["builtin"];
+	        this.user = source["user"];
+	    }
+	}
 	export class OBSStatus {
 	    listening: boolean;
 	    error: string;

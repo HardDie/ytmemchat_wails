@@ -19,6 +19,9 @@ type homeStub struct {
 	startErr    error
 	startCalled bool
 	stopCalled  bool
+	themes      []ChatTheme
+	themesDir   string
+	themesErr   error
 }
 
 func (s *homeStub) Start() error {
@@ -48,3 +51,14 @@ func (s *homeStub) LookupBroadcast(ctx context.Context, apiKey, videoID string) 
 }
 
 func (s *homeStub) NotifyRun() { s.notified = true }
+
+func (s *homeStub) ChatThemes() []ChatTheme { return s.themes }
+
+func (s *homeStub) ChatURLWithTheme(name string) string {
+	if name == "" {
+		return s.obs.ChatURL
+	}
+	return s.obs.ChatURL + "?theme=" + name
+}
+
+func (s *homeStub) ThemesFolder() (string, error) { return s.themesDir, s.themesErr }

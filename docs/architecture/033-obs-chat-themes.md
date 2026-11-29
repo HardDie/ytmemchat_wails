@@ -81,6 +81,17 @@ Use options 2 and 4.
    5. Avatar border stays the first list color.
    6. `effects.enter` names a keyframe in `chat.html`: `slideDown`, `slideUp`, `fadeIn`.
    7. `effects.expire_seconds` above 0: fade out over 400ms, then remove the row.
+8. Window
+   1. Home lists themes in a select next to the Chat URL, `default` first.
+   2. A user theme shows a `user` marker.
+   3. A user copy of a built-in name shows `user override`.
+   4. Picking one only rewrites the shown and copied Chat URL.
+   5. Go builds that URL.
+   6. `default` or an unknown name drops the `theme` query.
+   7. The choice is not saved; each launch starts at `default`.
+   8. **Refresh** re-reads the list from disk.
+   9. **Open themes folder** creates `themes/` if needed.
+   10. It then opens that folder in the OS file manager.
 
 ## Consequences
 

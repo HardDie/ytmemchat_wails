@@ -13,6 +13,12 @@
   export let onLookup: () => Promise<void>
   export let onCopyChat: () => void
   export let onCopyOverlay: () => void
+  export let chatUrl: string
+  export let chatThemes: home.ChatTheme[]
+  export let chatTheme: string
+  export let onChatTheme: (name: string) => Promise<void>
+  export let onRefreshThemes: () => Promise<void>
+  export let onOpenThemes: () => Promise<void>
   export let interruptHotkeyEnabled: boolean
   export let interruptHotkeyChord: string
   export let interruptHotkeyError: string
@@ -49,6 +55,12 @@
   $: quotaSearchLimit = run && run.quotaSearchLimit ? run.quotaSearchLimit : 100
   $: quotaRemaining = Math.max(0, quotaUnitsLimit - quotaUnits)
   $: quotaClass = quotaRemaining === 0 ? 'quota-danger' : quotaRemaining < 3600 ? 'quota-warn' : ''
+
+  function themeLabel(t: home.ChatTheme): string {
+    if (t.user && t.builtin) return `${t.name} · user override`
+    if (t.user) return `${t.name} · user`
+    return t.name
+  }
 
   function fmtQuota(n: number): string {
     return n.toLocaleString('en-US')
@@ -126,9 +138,20 @@
     {/if}
     <p class="url-row">
       <span>Chat</span>
-      <code>{obs.chatUrl}</code>
+      <code>{chatUrl || obs.chatUrl}</code>
       <button class="btn btn-small" type="button" on:click={onCopyChat}>Copy</button>
     </p>
+    <div class="theme-row">
+      <span>Theme</span>
+      <select aria-label="Chat theme" value={chatTheme} on:change={(e) => onChatTheme(e.currentTarget.value)}>
+        {#each chatThemes as t}
+          <option value={t.name}>{themeLabel(t)}</option>
+        {/each}
+      </select>
+      <button class="btn btn-small" title="Read the themes folder again" type="button" on:click={onRefreshThemes}>Refresh</button>
+      <button class="btn btn-small" title="Open the user themes folder" type="button" on:click={onOpenThemes}>Open themes folder</button>
+    </div>
+    <p class="hint">The theme only changes the copied Chat URL. It is not saved.</p>
     <p class="url-row">
       <span>Overlay</span>
       <code>{obs.overlayUrl}</code>

@@ -308,6 +308,15 @@ Idiomatic pattern:
        2. A custom commands path is cleared.
    35. GitHub self-update lives in `pkg/update` ([030](docs/architecture/030-github-self-update-pkg.md)).
        1. The binding passes owner, repo, and binary name.
+   36. Home chat themes ([033](docs/architecture/033-obs-chat-themes.md)).
+       1. `GetChatThemes` returns `{name, builtin, user}` rows, `default` first.
+       2. `builtin` and `user` both true means a user override.
+       3. `ChatURLWithTheme(name)` returns the Chat URL with `?theme=<name>`.
+       4. Empty, `default`, invalid, or unknown names return the plain Chat URL.
+       5. `OpenThemesFolder` creates `<config folder>/themes` and opens it.
+       6. `open` on macOS, `explorer` on Windows, `xdg-open` on Linux; it does not wait.
+       7. The opener is `bindings/home/open.go`, with a `nomain` no-op twin.
+       8. `theme.List` merges user and built-in names; `app_theme.go` holds the host side.
 7. **What belongs here**
    1. Stream ID (required to Start).
    2. Optional YouTube API key.
@@ -337,6 +346,9 @@ Idiomatic pattern:
        2. Custom commands.yaml.
        3. Each command File.
    25. Listen on the local network on/off (default off) ([032](docs/architecture/032-obs-http-loopback-and-guard.md)).
+   26. Home theme select changes only the shown and copied Chat URL.
+       1. It is not saved; each launch starts at `default`.
+       2. **Refresh** re-reads the list. **Open themes folder** opens the user folder.
 8. **API key**
    1. Optional.
    2. Empty means use `youtube/nokey`.
