@@ -1,0 +1,28 @@
+{
+  "fonts": {
+    "username": {"family": "Manrope", "weight": 700},
+    "message": {"family": "Manrope", "weight": 500},
+    "badge": {"family": "Manrope", "weight": 700,
+              "letter_spacing": "0.08em", "transform": "uppercase"}
+  },
+  "sizes": {
+    "message": 22,
+    "username": 22,
+    "badge": 15,
+    "line_height": 1.4,
+    "message_gap": 10,
+    "badge_padding": "2px 8px",
+    "badge_radius": 6
+  },
+  "colors": {
+    "message": "#f5ece0",
+    "usernames": ["#f2a541", "#ffcf8a", "#c9b8a4", "#f5b968", "#e8ddcf"],
+    "roles": {
+      "owner": {"name": "#f2a541", "badge_bg": "#f2a541", "badge_text": "#1a0f06"},
+      "moderator": {"name": "#ffcf8a", "badge_bg": "#3a2a1e", "badge_text": "#ffcf8a"}
+    }
+  },
+  "row": {"background": "transparent", "padding": 0, "radius": 0},
+  "avatar": false,
+  "effects": {"text_shadow": "0 2px 6px rgba(0, 0, 0, 0.6)", "enter": "slideUp 0.2s ease-out", "expire_seconds": 0}
+}

@@ -43,6 +43,7 @@ Use options 2 and 4.
    2. The folder holds `font.css` plus font files.
    3. Themes name a family; the app finds the folder by slug.
    4. A missing family gets no import; CSS falls back to `sans-serif`.
+   5. Built-in: Manrope, one variable `woff2` per subset, weights 500–700.
 3. Sources
    1. Built-in themes and fonts are embedded in the app.
    2. The user config folder holds more.
@@ -58,7 +59,7 @@ Use options 2 and 4.
    1. `internal/theme` loads themes and fonts from `fs.FS` sources.
    2. It renders CSS and has no HTTP or Wails code.
    3. `internal/obs` serves it.
-   4. `theme.Builtin()` embeds `internal/theme/builtin/` (`themes/`, later `fonts/`).
+   4. `theme.Builtin()` embeds `internal/theme/builtin/` (`themes/` and `fonts/`).
    5. `chat.html` `:root` holds the `default` values as `--chat-…` variables.
 7. Page behavior
    1. The script reads theme variables with `getComputedStyle` per new row.

@@ -41,6 +41,12 @@ Over gameplay, larger type:
 http://127.0.0.1:8080/obs/chat?transparent=1&fontSize=20px
 ```
 
+Built-in `try-to-play-dark` theme for a 1440p canvas, over the stream overlay (use `try-to-play-dark-1080` on a 1080p canvas):
+
+```text
+http://127.0.0.1:8080/obs/chat?theme=try-to-play-dark-1440&transparent=1
+```
+
 Keep every line (no cap):
 
 ```text

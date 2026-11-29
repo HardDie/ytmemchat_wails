@@ -164,6 +164,10 @@ Chat query `?transparent=1`:
 20. `--chat-effects-expire-seconds` above 0 fades a row out (400ms), then removes it.
 21. Expire timers skip rows that cap or `chat_flush` already removed.
 22. Enter keyframes in `chat.html`: `slideDown`, `slideUp`, `fadeIn`.
+23. Built-in themes: `default`, `try-to-play-dark-1080`, `try-to-play-dark-1440`.
+24. The `try-to-play-dark` pair sizes text for a 1080p or 1440p canvas.
+25. Built-in font: Manrope 500–700 under `builtin/fonts/manrope/` (OFL 1.1).
+26. Font file names must be lower case; `FontFile` serves only `font.css` and font files.
 
 **Chat WS payload** (same as `ytmemchat/internal/chat/contract.go`, plus control `type`)
 
@@ -538,7 +542,7 @@ Official Wails layout:
 │   ├── alerts/               # command match + media file server
 │   ├── tts/
 │   ├── theme/                # chat theme JSON + font folders → CSS variables
-│   │   └── builtin/          # embedded themes/ (and later fonts/); theme.Builtin()
+│   │   └── builtin/          # embedded themes/ and fonts/ (Manrope); theme.Builtin()
 │   └── secret/               # OS keychain for the YouTube API key
 ├── pkg/
 │   ├── archive/              # zip of one named document plus selected files
