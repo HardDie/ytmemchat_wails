@@ -17,6 +17,9 @@
 
 * **2a. Page has no continuation (offline / wrong id):** GetMessageIterator returns an error. The v3 client is not used as a fallback (no key was set).
 * **3a. get_live_chat HTTP error:** the poller logs and retries; context cancel stops it.
+* **4a. Message has a standard emoji:** the text keeps the Unicode character from `emojiId`.
+* **4b. Message has a custom channel emoji:** the text gets its first shortcut, such as `:pog:`.
+* **4c. Emoji run has no usable `emojiId`:** the first shortcut is used.
 
 ## Postconditions
 

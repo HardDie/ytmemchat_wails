@@ -168,6 +168,9 @@ Chat query `?transparent=1`:
 24. The `try-to-play-dark` pair sizes text for a 1080p or 1440p canvas.
 25. Built-in font: Manrope 500–700 under `builtin/fonts/manrope/` (OFL 1.1).
 26. Font file names must be lower case; `FontFile` serves only `font.css` and font files.
+27. Chat font lists end with color emoji fonts, after `sans-serif` ([033](docs/architecture/033-obs-chat-themes.md)).
+28. `nokey` keeps a Unicode emoji run as the character (`emojiId`).
+29. A custom channel emoji stays as its first shortcut, such as `:pog:`.
 
 **Chat WS payload** (same as `ytmemchat/internal/chat/contract.go`, plus control `type`)
 

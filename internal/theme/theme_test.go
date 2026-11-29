@@ -191,7 +191,7 @@ func TestParseDefaults(t *testing.T) {
 func TestDefaultMatchesClassicLook(t *testing.T) {
 	css := string(Default().CSS(nil))
 	for _, want := range []string{
-		"--chat-fonts-message-family: 'Inter', -apple-system, sans-serif;",
+		"--chat-fonts-message-family: 'Inter', -apple-system, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';",
 		"--chat-colors-message: #efeff1;",
 		"--chat-colors-usernames-first: #9147ff;",
 		"--chat-sizes-message: 16px;",
@@ -243,8 +243,8 @@ func TestCSSImportsAndVariables(t *testing.T) {
 		t.Error("imports must come before :root")
 	}
 	for _, want := range []string{
-		"--chat-fonts-username-family: 'Manrope', -apple-system, sans-serif;",
-		"--chat-fonts-badge-family: 'Open Sans', -apple-system, sans-serif;",
+		"--chat-fonts-username-family: 'Manrope', -apple-system, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';",
+		"--chat-fonts-badge-family: 'Open Sans', -apple-system, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';",
 		"--chat-fonts-message-weight: 500;",
 		"--chat-sizes-line-height: 1.4;",
 		"--chat-sizes-message: 22px;",
@@ -333,5 +333,32 @@ func TestStoreReadErrorStops(t *testing.T) {
 	s := NewStore(errFS{}, fstest.MapFS{"themes/x.json": {Data: []byte(`{}`)}})
 	if _, err := s.Theme("x"); !errors.Is(err, fs.ErrPermission) {
 		t.Errorf("got %v, want ErrPermission", err)
+	}
+}
+
+// TestCSSFamiliesEndWithEmojiFonts checks that every font-family variable
+// keeps the theme family first and ends with the color emoji fonts.
+func TestCSSFamiliesEndWithEmojiFonts(t *testing.T) {
+	th, err := Parse("dark", []byte(fixture))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const tail = ", -apple-system, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';"
+	for _, css := range []string{string(Default().CSS(nil)), string(th.CSS(nil))} {
+		n := 0
+		for _, line := range strings.Split(css, "\n") {
+			line = strings.TrimSpace(line)
+			name, val, ok := strings.Cut(line, ": ")
+			if !ok || !strings.HasSuffix(name, "-family") {
+				continue
+			}
+			n++
+			if !strings.HasPrefix(val, "'") || !strings.HasSuffix(val, tail) {
+				t.Errorf("%s = %q, want '<Family>'%s", name, val, tail)
+			}
+		}
+		if n != 3 {
+			t.Errorf("want 3 family variables, got %d in\n%s", n, css)
+		}
 	}
 }

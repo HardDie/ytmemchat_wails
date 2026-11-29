@@ -67,7 +67,8 @@
 // then one :root rule. Each variable name is the JSON path with dots and
 // underscores turned into dashes, prefixed with --chat-:
 //
-//	--chat-fonts-username-family       font-family list, e.g. 'Inter', -apple-system, sans-serif
+//	--chat-fonts-username-family       font-family list, e.g. 'Inter', -apple-system, sans-serif,
+//	                                   'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji'
 //	--chat-fonts-username-weight
 //	--chat-fonts-message-family
 //	--chat-fonts-message-weight
@@ -98,6 +99,10 @@
 //	--chat-effects-text-shadow
 //	--chat-effects-enter
 //	--chat-effects-expire-seconds      unitless number, 0 = off
+//
+// Every family variable lists the theme family, then -apple-system and
+// sans-serif for text, then the color emoji fonts. Emoji glyphs are not in
+// theme fonts, so they fall back to the system color emoji font.
 //
 // [Default] values match the chat page look before themes existed.
 package theme

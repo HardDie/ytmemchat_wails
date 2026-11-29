@@ -85,6 +85,75 @@ func TestConvertChatItem_emojiRuns(t *testing.T) {
 	}
 }
 
+// TestConvertChatItem_emojiKinds covers the innertube emoji run shapes:
+// a standard emoji keeps its character, a custom one becomes a shortcut.
+func TestConvertChatItem_emojiKinds(t *testing.T) {
+	tests := []struct {
+		name string
+		run  string
+		want string
+	}{
+		{
+			name: "unicode emoji",
+			run:  `{"emoji": {"emojiId": "😀", "shortcuts": [":grinning_face:", ":grinning:"], "image": {"thumbnails": [{"url": "https://fonts.gstatic.com/e.png"}]}}}`,
+			want: "GG 😀",
+		},
+		{
+			name: "zwj sequence",
+			run:  `{"emoji": {"emojiId": "👨‍👩‍👧", "shortcuts": [":family_man_woman_girl:"]}}`,
+			want: "GG 👨‍👩‍👧",
+		},
+		{
+			name: "keycap",
+			run:  `{"emoji": {"emojiId": "1️⃣", "shortcuts": [":keycap_1:"]}}`,
+			want: "GG 1️⃣",
+		},
+		{
+			name: "custom emoji",
+			run:  `{"emoji": {"emojiId": "UCkszU2WH9gy1mb0dV-11UJg/xyz", "shortcuts": [":pog:", ":poggers:"], "isCustomEmoji": true}}`,
+			want: "GG :pog:",
+		},
+		{
+			name: "custom emoji with unicode-like id",
+			run:  `{"emoji": {"emojiId": "😀", "shortcuts": [":pog:"], "isCustomEmoji": true}}`,
+			want: "GG :pog:",
+		},
+		{
+			name: "ascii id without custom flag",
+			run:  `{"emoji": {"emojiId": "UCabc/def", "shortcuts": [":hype:"]}}`,
+			want: "GG :hype:",
+		},
+		{
+			name: "missing emojiId",
+			run:  `{"emoji": {"shortcuts": [":grinning_face:"]}}`,
+			want: "GG :grinning_face:",
+		},
+		{
+			name: "empty emojiId",
+			run:  `{"emoji": {"emojiId": "", "shortcuts": [":grinning_face:"]}}`,
+			want: "GG :grinning_face:",
+		},
+		{
+			name: "no id and no shortcut",
+			run:  `{"emoji": {"isCustomEmoji": true}}`,
+			want: "GG ",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			item := mustChatItem(t, `{
+				"liveChatTextMessageRenderer": {
+					"authorName": {"simpleText": "Sam"},
+					"message": {"runs": [{"text": "GG "}, `+tt.run+`]}
+				}
+			}`)
+			if got := convertChatItem(item).Message; got != tt.want {
+				t.Fatalf("Message = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestConvertChatItem_superChat(t *testing.T) {
 	item := mustChatItem(t, `{
 		"liveChatPaidMessageRenderer": {

@@ -293,11 +293,40 @@ func messageFromRuns(runs []messageRun) string {
 			b.WriteString(run.Text)
 			continue
 		}
-		if run.Emoji != nil && len(run.Emoji.Shortcuts) > 0 {
-			b.WriteString(run.Emoji.Shortcuts[0])
+		if run.Emoji != nil {
+			b.WriteString(emojiText(run.Emoji))
 		}
 	}
 	return b.String()
+}
+
+// emojiText returns the chat text for one emoji run. A standard emoji has
+// the Unicode character as emojiId, so that is kept. A custom channel
+// emoji (isCustomEmoji, or an ASCII id like "UC…/…") becomes its first
+// shortcut, such as ":pog:". A missing id also falls back to the shortcut.
+func emojiText(e *runEmoji) string {
+	if !e.IsCustomEmoji && unicodeEmojiID(e.EmojiID) {
+		return e.EmojiID
+	}
+	if len(e.Shortcuts) > 0 {
+		return e.Shortcuts[0]
+	}
+	return ""
+}
+
+// unicodeEmojiID reports whether id looks like an emoji character rather
+// than a custom emoji id: not empty, no ASCII letters, no '/' or space.
+// Digits, '#' and '*' stay allowed for keycap emoji such as "1️⃣".
+func unicodeEmojiID(id string) bool {
+	if id == "" {
+		return false
+	}
+	for _, r := range id {
+		if r == '/' || r == ' ' || r < 0x20 || (r >= 'A' && r <= 'Z') || (r >= 'a' && r <= 'z') {
+			return false
+		}
+	}
+	return true
 }
 
 func avatarURL(thumbs []thumbnail) string {
@@ -378,8 +407,14 @@ type thumbnail struct {
 }
 
 type messageRun struct {
-	Text  string `json:"text"`
-	Emoji *struct {
-		Shortcuts []string `json:"shortcuts"`
-	} `json:"emoji"`
+	Text  string    `json:"text"`
+	Emoji *runEmoji `json:"emoji"`
+}
+
+// runEmoji is the innertube emoji run. Only the fields used for text are
+// decoded; image and searchTerms are ignored.
+type runEmoji struct {
+	EmojiID       string   `json:"emojiId"`
+	Shortcuts     []string `json:"shortcuts"`
+	IsCustomEmoji bool     `json:"isCustomEmoji"`
 }

@@ -273,6 +273,13 @@ func (t *Theme) families() []field {
 	}
 }
 
+// familyFallback follows the theme family in every font-family variable.
+// The system UI font and sans-serif cover missing text glyphs; the color
+// emoji fonts come last so emoji render in color on macOS, Windows, and
+// Linux. Chrome keeps walking the list after sans-serif for a glyph that
+// font lacks.
+const familyFallback = "-apple-system, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji'"
+
 var familyRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9 _-]{0,63}$`)
 
 // fill copies empty values from def and checks every value.
@@ -348,7 +355,7 @@ func (t *Theme) CSS(fontURL func(family string) string) []byte {
 	}
 	b.WriteString(":root {\n")
 	for _, f := range t.families() {
-		fmt.Fprintf(&b, "  --chat-%s: '%s', -apple-system, sans-serif;\n", f.css, *f.v)
+		fmt.Fprintf(&b, "  --chat-%s: '%s', %s;\n", f.css, *f.v, familyFallback)
 	}
 	for _, f := range t.fields() {
 		fmt.Fprintf(&b, "  --chat-%s: %s;\n", f.css, *f.v)
