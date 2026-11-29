@@ -115,6 +115,10 @@ This is a new desktop app.
 24. Every route rejects a `Host` that is not an IP or `localhost`.
 25. Non-GET requests reject a foreign `Origin`. No `Origin` passes (curl).
 26. WebSockets use the same-origin check.
+27. Theme and font routes answer 404 on an invalid or unknown name ([033](docs/architecture/033-obs-chat-themes.md)).
+28. Theme CSS, `font.css`, and font files send `Cache-Control: no-store`.
+29. Theme CSS `@import`s each font's `font.css` with the same `v`.
+30. A theme file that does not parse: `theme.css` is 500 and logged.
 
 | Method | Route | Role |
 |---|---|---|
@@ -128,6 +132,8 @@ This is a new desktop app.
 | GET | `/favicon.ico` | Site icon |
 | POST | `/api/webhook` | Inject a fake chat message (when webhooks enabled) |
 | POST | `/api/interrupt` | Interrupt current TTS |
+| GET | `/obs/themes/{name}/theme.css` | Chat theme CSS: font `@import`s, then `:root` variables |
+| GET | `/obs/fonts/{family}/{file}` | Theme font `font.css` and `.woff2`/`.woff`/`.ttf`/`.otf` files |
 
 OBS Browser Sources (example port `8080`):
 
@@ -149,6 +155,10 @@ Chat query `?transparent=1`:
 11. Chat `?fontSize=` sets the message and username size.
 12. `?textColor=` is removed; the theme sets text color ([033](docs/architecture/033-obs-chat-themes.md)).
 13. Chat styles are `--chat-…` CSS variables; `:root` holds the `default` theme.
+14. Chat `?theme=<name>` links that theme's CSS server side, after the defaults.
+15. Empty, invalid, or unknown `theme` links `default` (logged at debug).
+16. `fontSize` still beats the theme; it is an inline style on `<html>`.
+17. The overlay page has no theme.
 
 **Chat WS payload** (same as `ytmemchat/internal/chat/contract.go`, plus control `type`)
 

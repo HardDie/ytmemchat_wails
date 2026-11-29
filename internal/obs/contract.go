@@ -1,6 +1,10 @@
 package obs
 
-import "time"
+import (
+	"time"
+
+	"github.com/HardDie/ytmemchat_wails/internal/theme"
+)
 
 // HTTP paths for OBS pages, sockets, media, and operator APIs.
 const (
@@ -14,6 +18,14 @@ const (
 	PathWebhook   = "/api/webhook"
 	PathInterrupt = "/api/interrupt"
 	PathFavicon   = "/favicon.ico"
+)
+
+// Theme and font routes for the chat page. Both are file trees.
+const (
+	// PathThemes serves PathThemes + "<name>/theme.css": CSS for one theme.
+	PathThemes = "/obs/themes/"
+	// PathFonts serves PathFonts + "<family-slug>/<file>": font.css and font files.
+	PathFonts = "/obs/fonts/"
 )
 
 // PayloadType is a WebSocket "type" value for overlay or chat control.
@@ -137,7 +149,14 @@ type Config struct {
 	// Version is the running app version (release tag or commit).
 	// Empty means "dev".
 	Version string
+	// Themes holds chat themes and fonts for PathThemes and PathFonts.
+	// Nil means the built-in set only (theme.Builtin).
+	Themes *theme.Store
 }
 
 // QueryVersion is the cache-bust query on OBS pages, sockets, and script.js.
 const QueryVersion = "v"
+
+// QueryTheme names the chat theme on PathChat. Empty, invalid, or unknown
+// names link the default theme.
+const QueryTheme = "theme"

@@ -13,6 +13,8 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("GET "+PathOverlayWS, s.serveOverlayWS)
 	s.mux.HandleFunc("GET "+PathScript, s.serveScript)
 	s.mux.HandleFunc("GET "+PathFavicon, s.serveFavicon)
+	s.mux.HandleFunc("GET "+PathThemes+"{name}/"+themeCSSFile, s.serveThemeCSS)
+	s.mux.HandleFunc("GET "+PathFonts+"{family}/{file}", s.serveFontFile)
 	if strings.TrimSpace(s.cfg.MediaPath) != "" {
 		fs := http.StripPrefix(PathMedia, http.FileServer(http.Dir(s.cfg.MediaPath)))
 		s.mux.Handle("GET "+PathMedia, noStore(fs))

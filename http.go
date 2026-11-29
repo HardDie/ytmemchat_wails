@@ -11,6 +11,7 @@ import (
 
 	"github.com/HardDie/ytmemchat_wails/internal/config"
 	"github.com/HardDie/ytmemchat_wails/internal/obs"
+	"github.com/HardDie/ytmemchat_wails/internal/theme"
 	"github.com/HardDie/ytmemchat_wails/pkg/version"
 )
 
@@ -49,6 +50,7 @@ func (a *App) startHTTPLocked() error {
 		MediaPath: mediaPathFor(a.settings),
 		Webhooks:  a.settings.Webhook.Enabled,
 		Version:   version.String(),
+		Themes:    theme.NewStore(theme.Builtin()),
 	})
 	a.httpSrv = srv
 	a.httpAddr = ln.Addr().String()

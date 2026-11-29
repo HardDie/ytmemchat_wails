@@ -19,12 +19,13 @@ Add query parameters after `?`, joined with `&`. Restart or refresh the Browser 
 | `transparent` | off (dark `#18181b` page background) | `1` or `true` | Makes the page background transparent so gameplay shows through. Message rows still have a light frosted panel. |
 | `fontSize` | `16px` | A CSS size **with a unit**, for example `20px` or `1.25rem` | Message text size (author name and body). Avatars stay 32px. |
 | `cap` | `100` | Positive integer, or `0` / `none` / `off` / `unlimited` | How many newest chat rows to keep. `0` and the named values mean no cap. |
+| `theme` | `default` | A theme name, such as `default` | Loads that chat theme. An unknown name uses `default`. `fontSize` still wins over the theme's size. |
 
 `transparent=0`, empty values, and unknown names are ignored.
 
 `v` is not one of these. The app adds it (the release tag, or the commit while developing) so OBS loads the page and `script.js` for the running build. Leave it off the Browser Source URL.
 
-A missing or old `v` is redirected to the current one. Your `cap`, `transparent`, and `fontSize` values stay.
+A missing or old `v` is redirected to the current one. Your `cap`, `transparent`, `fontSize`, and `theme` values stay.
 
 ## Examples
 

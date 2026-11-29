@@ -45,6 +45,9 @@ Use option 2.
 10. Chat `?cap=` ([022](022-obs-html-chat-cap.md)).
 11. Chat text color comes from the theme ([033](033-obs-chat-themes.md)).
 12. `?v=` is the running app version ([026](026-obs-html-version-query.md)).
+13. Chat `?theme=<name>` picks a theme ([033](033-obs-chat-themes.md)).
+14. Theme CSS lives at `/obs/themes/{name}/theme.css` ([033](033-obs-chat-themes.md)).
+15. Theme fonts live at `/obs/fonts/{family}/{file}` ([033](033-obs-chat-themes.md)).
 
 ## Consequences
 

@@ -8,6 +8,8 @@ import (
 	"net/http"
 	"sync"
 	"time"
+
+	"github.com/HardDie/ytmemchat_wails/internal/theme"
 )
 
 const injectBuffer = 32
@@ -28,6 +30,9 @@ type Server struct {
 // New registers routes and starts WebSocket broadcasters. It does not listen.
 func New(cfg Config) *Server {
 	log := slog.Default().With("component", "obs")
+	if cfg.Themes == nil {
+		cfg.Themes = theme.NewStore(theme.Builtin())
+	}
 	s := &Server{
 		cfg:      cfg,
 		log:      log,

@@ -4,4 +4,7 @@
 // in app.go only runs the YouTube iterator and calls PublishChat /
 // PublishOverlay. app.go maps chat lines and Clip/Speech values onto
 // [ChatEvent] and [OverlayEvent].
+//
+// Chat themes and fonts come from the [Config] Themes store
+// (internal/theme) and are served under [PathThemes] and [PathFonts].
 package obs
