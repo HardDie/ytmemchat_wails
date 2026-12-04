@@ -12,6 +12,8 @@ func TestList_builtinOnly(t *testing.T) {
 		{Name: "default", Builtin: true},
 		{Name: "try-to-play-dark-1080", Builtin: true},
 		{Name: "try-to-play-dark-1440", Builtin: true},
+		{Name: "try-to-play-winter-1080", Builtin: true},
+		{Name: "try-to-play-winter-1440", Builtin: true},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %+v", got)

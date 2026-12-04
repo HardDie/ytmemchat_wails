@@ -22,6 +22,8 @@ var builtinThemes = []ChatTheme{
 	{Name: "default", Builtin: true},
 	{Name: "try-to-play-dark-1080", Builtin: true},
 	{Name: "try-to-play-dark-1440", Builtin: true},
+	{Name: "try-to-play-winter-1080", Builtin: true},
+	{Name: "try-to-play-winter-1440", Builtin: true},
 }
 
 func TestChatThemes_builtinOnly(t *testing.T) {
@@ -35,7 +37,7 @@ func TestChatThemes_userTheme(t *testing.T) {
 	a, root := themeTestApp(t)
 	writeFile(t, filepath.Join(root, "themes", "mine.json"), `{}`)
 	got := a.ChatThemes()
-	want := []ChatTheme{builtinThemes[0], {Name: "mine", User: true}, builtinThemes[1], builtinThemes[2]}
+	want := append([]ChatTheme{builtinThemes[0], {Name: "mine", User: true}}, builtinThemes[1:]...)
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %+v", got)
 	}

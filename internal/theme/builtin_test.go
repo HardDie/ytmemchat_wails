@@ -44,11 +44,15 @@ func TestBuiltinStore(t *testing.T) {
 
 func TestBuiltinTryToPlayDark(t *testing.T) {
 	s := NewStore(Builtin())
-	want := []string{DefaultName, "try-to-play-dark-1080", "try-to-play-dark-1440"}
+	want := []string{
+		DefaultName,
+		"try-to-play-dark-1080", "try-to-play-dark-1440",
+		"try-to-play-winter-1080", "try-to-play-winter-1440",
+	}
 	if got := s.Names(); !reflect.DeepEqual(got, want) {
 		t.Fatalf("Names() = %v, want %v", got, want)
 	}
-	for _, name := range want[1:] {
+	for _, name := range want[1:3] {
 		th, err := s.Theme(name)
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
@@ -61,31 +65,57 @@ func TestBuiltinTryToPlayDark(t *testing.T) {
 	}
 }
 
+func TestBuiltinTryToPlayWinter(t *testing.T) {
+	s := NewStore(Builtin())
+	for _, name := range []string{"try-to-play-winter-1080", "try-to-play-winter-1440"} {
+		th, err := s.Theme(name)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		css := string(th.CSS(s.FontURL("/obs/fonts")))
+		imp := `@import url("/obs/fonts/lobster/font.css");` + "\n" +
+			`@import url("/obs/fonts/manrope/font.css");` + "\n"
+		if !strings.HasPrefix(css, imp) || strings.Count(css, "@import") != 2 {
+			t.Fatalf("%s CSS wants Lobster and Manrope @imports first:\n%s", name, css)
+		}
+	}
+}
+
 var fontURLRe = regexp.MustCompile(`url\(\s*['"]?([^'")]+)['"]?\s*\)`)
 
 func TestBuiltinManrope(t *testing.T) {
+	checkBuiltinFont(t, "Manrope", "manrope")
 	s := NewStore(Builtin())
-	if !s.HasFont("Manrope") {
-		t.Fatal("HasFont(Manrope) = false")
+	if _, err := s.FontFile("manrope", "OFL.txt"); err == nil {
+		t.Fatal("FontFile served OFL.txt")
 	}
-	css, err := s.FontFile("manrope", FontCSS)
+}
+
+func TestBuiltinLobster(t *testing.T) {
+	checkBuiltinFont(t, "Lobster", "lobster")
+}
+
+func checkBuiltinFont(t *testing.T, family, dir string) {
+	t.Helper()
+	s := NewStore(Builtin())
+	if !s.HasFont(family) {
+		t.Fatalf("HasFont(%s) = false", family)
+	}
+	css, err := s.FontFile(dir, FontCSS)
 	if err != nil {
 		t.Fatal(err)
 	}
 	refs := fontURLRe.FindAllStringSubmatch(string(css), -1)
 	if len(refs) == 0 {
-		t.Fatalf("font.css has no url(...):\n%s", css)
+		t.Fatalf("%s/font.css has no url(...):\n%s", dir, css)
 	}
 	for _, m := range refs {
-		b, err := s.FontFile("manrope", m[1])
+		b, err := s.FontFile(dir, m[1])
 		if err != nil {
-			t.Fatalf("font.css url(%s): %v", m[1], err)
+			t.Fatalf("%s/font.css url(%s): %v", dir, m[1], err)
 		}
 		if !bytes.HasPrefix(b, []byte("wOF2")) {
 			t.Fatalf("%s is not woff2", m[1])
 		}
-	}
-	if _, err := s.FontFile("manrope", "OFL.txt"); err == nil {
-		t.Fatal("FontFile served OFL.txt")
 	}
 }
