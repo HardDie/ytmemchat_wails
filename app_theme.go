@@ -69,8 +69,20 @@ func (a *App) ChatTheme() string {
 	return theme.DefaultName
 }
 
+// savedChatTheme is the raw saved chat theme name for OBS HTTP.
+// The OBS server resolves it against its own store.
+// It does not take a.mu: the server calls it under its hub lock,
+// and stopHTTPLocked holds a.mu while it shuts that hub down.
+func (a *App) savedChatTheme() string {
+	if p := a.savedTheme.Load(); p != nil {
+		return *p
+	}
+	return ""
+}
+
 // SetChatTheme saves name as the chat theme. Other settings stay as they are.
 // The name must be valid and in the current theme list.
+// After a successful save, open OBS chat pages that follow it move to it.
 func (a *App) SetChatTheme(name string) error {
 	name = strings.TrimSpace(name)
 	if name == "" {
@@ -83,10 +95,19 @@ func (a *App) SetChatTheme(name string) error {
 		return fmt.Errorf("chat theme %q: %w", name, theme.ErrNotFound)
 	}
 	a.mu.Lock()
-	defer a.mu.Unlock()
 	next := a.settings
 	next.Chat.Theme = name
-	return a.saveSettingsLocked(next)
+	err := a.saveSettingsLocked(next)
+	srv := a.httpSrv
+	a.mu.Unlock()
+	if err != nil {
+		return err
+	}
+	if srv != nil {
+		// name passed hasTheme, so it is already the effective name.
+		srv.PublishChatTheme(name)
+	}
+	return nil
 }
 
 // hasTheme reports whether name is in the current theme list.

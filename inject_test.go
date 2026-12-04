@@ -56,7 +56,8 @@ func TestInject_alertWithoutStart(t *testing.T) {
 		f.TTSEnabled = true
 	})
 	obsSt := a.GetOBSStatus()
-	chatURL := "ws" + strings.TrimPrefix(obsSt.ChatURL, "http") + "/ws" + obs.SocketQuery("")
+	// autoupdate=false: no chat_theme hello, so the first event is the line.
+	chatURL := "ws" + strings.TrimPrefix(obsSt.ChatURL, "http") + "/ws" + obs.SocketQuery("") + "&" + obs.QueryAutoUpdate + "=false"
 	overURL := "ws" + strings.TrimPrefix(obsSt.OverlayURL, "http") + "/ws" + obs.SocketQuery("")
 	chat, _, err := websocket.DefaultDialer.Dial(chatURL, nil)
 	if err != nil {

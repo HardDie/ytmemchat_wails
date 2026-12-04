@@ -177,7 +177,7 @@
       <button class="btn btn-small" title="Read the themes folder again" type="button" onclick={onRefreshThemes}>Refresh</button>
       <button class="btn btn-small" title="Open the user themes folder" type="button" onclick={onOpenThemes}>Open themes folder</button>
     </div>
-    <p class="hint">The theme is saved. It only changes the copied Chat URL.</p>
+    <p class="hint">The theme is saved. Open chat sources switch to it too. Add <code>autoupdate=false</code> to keep one fixed.</p>
     <p class="url-row">
       <span>Overlay</span>
       <code>{obs.overlayUrl}</code>

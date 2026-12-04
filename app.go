@@ -39,6 +39,7 @@ type App struct {
 	newMatcher     matcherFactory
 	newSynth       synthFactory
 	overlay        atomic.Pointer[overlayState]
+	savedTheme     atomic.Pointer[string]
 	injectCancel   context.CancelFunc
 	injectWG       *sync.WaitGroup
 	runCancel      context.CancelFunc
@@ -93,6 +94,8 @@ func (a *App) loadLocked() {
 		return
 	}
 	a.settings = s
+	name := s.Chat.Theme
+	a.savedTheme.Store(&name)
 }
 
 func (a *App) setupQuotaLocked() {

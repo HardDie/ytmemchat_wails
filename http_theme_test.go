@@ -46,6 +46,13 @@ func httpGet(t *testing.T, u string) (int, string) {
 
 func startThemeApp(t *testing.T, root string) string {
 	t.Helper()
+	_, base := startThemeAppWith(t, root)
+	return base
+}
+
+// startThemeAppWith starts OBS HTTP for an app on root and returns both.
+func startThemeAppWith(t *testing.T, root string) (*App, string) {
+	t.Helper()
 	a := newAppWithStore(config.NewStore(filepath.Join(root, config.FileName)))
 	a.listenOverride = "127.0.0.1:0"
 	a.skipHTTP = false
@@ -60,7 +67,7 @@ func startThemeApp(t *testing.T, root string) string {
 		a.stopHTTPLocked()
 		a.mu.Unlock()
 	})
-	return strings.TrimSuffix(a.GetOBSStatus().ChatURL, obs.PathChat)
+	return a, strings.TrimSuffix(a.GetOBSStatus().ChatURL, obs.PathChat)
 }
 
 func TestUserThemesAndFonts(t *testing.T) {

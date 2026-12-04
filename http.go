@@ -53,6 +53,7 @@ func (a *App) startHTTPLocked() error {
 		Webhooks:  a.settings.Webhook.Enabled,
 		Version:   version.String(),
 		Themes:    newThemeStore(a.userThemeRootLocked()),
+		ChatTheme: a.savedChatTheme,
 	})
 	a.httpSrv = srv
 	a.httpAddr = ln.Addr().String()
