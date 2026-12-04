@@ -13,6 +13,11 @@ type configStub struct {
 	hotkeyErr string
 	store     *config.Store
 	storeErr  error
+	// chatTheme is the effective theme; empty means the stored one or "default".
+	chatTheme string
+	themes    []ChatTheme
+	themesDir string
+	themesErr error
 }
 
 func (s *configStub) SettingsSnapshot() (config.Settings, string) {
@@ -45,6 +50,20 @@ func (s *configStub) PersistSettings(next config.Settings) error {
 }
 
 func (s *configStub) DialogContext() context.Context { return nil }
+
+func (s *configStub) ChatTheme() string {
+	if s.chatTheme != "" {
+		return s.chatTheme
+	}
+	if s.settings.Chat.Theme != "" {
+		return s.settings.Chat.Theme
+	}
+	return "default"
+}
+
+func (s *configStub) ChatThemes() []ChatTheme { return s.themes }
+
+func (s *configStub) ThemesFolder() (string, error) { return s.themesDir, s.themesErr }
 
 func savePatched(t *testing.T, c *Configuration, patch func(*SettingsForm)) {
 	t.Helper()

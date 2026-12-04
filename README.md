@@ -21,7 +21,7 @@ The app window only controls ytmemchat. OBS or a browser loads the pages. The ch
 - Live YouTube chat. Lines already in chat before Start are skipped. A [YouTube Data API v3](https://developers.google.com/youtube/v3) key is optional.
 - Window panes: Home, Configuration, Commands, Test, Update
 - An OBS chat page, and an overlay page for alerts and speech
-- [Chat themes](https://github.com/HardDie/ytmemchat_wails/wiki/Chat-themes): built-in looks, or your own theme files and fonts; open chat sources switch when you pick one
+- [Chat themes](https://github.com/HardDie/ytmemchat_wails/wiki/Chat-themes): built-in looks, or your own theme files and fonts; open chat sources switch when you save one
 - Alert commands with optional aliases (for example `@jump` or `@hop`) and text-to-speech (macOS `say`, Windows PowerShell, Linux `espeak`)
 - A Test pane to send a fake chat line, plus an optional local HTTP API
 

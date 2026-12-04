@@ -276,9 +276,9 @@ Idiomatic pattern:
    3. Do not rely on `OnShutdown` alone (force-quit / crash skips it).
    4. Atomic write: temp file in the same dir, `fsync`, then `Rename`.
    5. File mode `0600` because the file holds `YOUTUBE_API_KEY`.
-   6. `chat.theme` is saved by Home `SetChatTheme`, not by `SaveSettings`.
-   7. `PersistSettings` keeps the stored `chat.theme`, so a stale form cannot overwrite it.
-   8. A successful `SetChatTheme` publishes `chat_theme` ([036](docs/architecture/036-chat-theme-autoupdate.md)).
+   6. `chat.theme` is saved by Configuration `SaveSettings` ([037](docs/architecture/037-chat-theme-in-configuration.md)).
+   7. Empty, or the effective name unchanged, keeps the stored `chat.theme`.
+   8. A changed `chat.theme` publishes `chat_theme` ([036](docs/architecture/036-chat-theme-autoupdate.md)).
    9. `obs.Config.ChatTheme` reads an atomic copy of `chat.theme`, never `a.mu`.
 6. **Bindings**
    1. One Wails struct per pane under `bindings/` (`home`, `configuration`, `commands`, `test`).
@@ -323,23 +323,23 @@ Idiomatic pattern:
        2. A custom commands path is cleared.
    35. GitHub self-update lives in `pkg/update` ([030](docs/architecture/030-github-self-update-pkg.md)).
        1. The binding passes owner, repo, and binary name.
-   36. Home chat themes ([033](docs/architecture/033-obs-chat-themes.md)).
-       1. `GetChatThemes` returns `{name, builtin, user}` rows, `default` first.
+   36. Chat theme bindings ([033](docs/architecture/033-obs-chat-themes.md), [037](docs/architecture/037-chat-theme-in-configuration.md)).
+       1. Configuration `GetChatThemes` returns `{name, builtin, user}` rows, `default` first.
        2. `builtin` and `user` both true means a user override.
-       3. `ChatURLWithTheme(name)` returns the Chat URL with `?theme=<name>`.
+       3. Home `ChatURLWithTheme(name)` returns the Chat URL with `?theme=<name>`.
        4. Empty, `default`, invalid, or unknown names return the plain Chat URL.
    37. Command aliases ([035](docs/architecture/035-command-aliases.md)).
        1. `AlertCommand.aliases` is an optional list of extra words.
        2. A name or alias plays the same clip.
        3. Names and aliases must be unique together, ignoring case.
        4. Save trims aliases, drops blanks, and omits an empty list.
-       5. `OpenThemesFolder` creates `<config folder>/themes` and opens it.
+       5. Configuration `OpenThemesFolder` creates `<config folder>/themes` and opens it.
        6. `open` on macOS, `explorer` on Windows, `xdg-open` on Linux; it does not wait.
-       7. The opener is `bindings/home/open.go`, with a `nomain` no-op twin.
+       7. The opener is `bindings/configuration/open.go`, with a `nomain` no-op twin.
        8. `theme.List` merges user and built-in names; `app_theme.go` holds the host side.
-       9. `GetChatTheme` returns the saved theme resolved in Go (`default` if missing).
-       10. `SetChatTheme` validates the name and saves only `chat.theme`.
-       11. **Refresh** calls `GetChatThemes` and `GetChatTheme` again.
+       9. Home `GetChatTheme` returns the saved theme resolved in Go (`default` if missing).
+       10. `PersistSettings` checks a changed name; invalid or unknown is an error.
+       11. **Refresh** calls `GetChatThemes`, then reloads the Home Chat URL.
    37. Update download progress.
        1. `pkg/update` `Client.Progress` gets bytes done and total (`-1` if unknown).
        2. The binding emits Wails event `update:progress` with `{done, total}`.
@@ -377,7 +377,7 @@ Idiomatic pattern:
        2. Custom commands.yaml.
        3. Each command File.
    25. Listen on the local network on/off (default off) ([032](docs/architecture/032-obs-http-loopback-and-guard.md)).
-   26. Home theme select changes only the shown and copied Chat URL.
+   26. Configuration **Chat theme** select; **Save changes** saves it ([037](docs/architecture/037-chat-theme-in-configuration.md)).
        1. It is saved in `config.json` (`chat.theme`) and restored on launch.
        2. **Refresh** re-reads the list. **Open themes folder** opens the user `themes/` folder.
        3. A saved theme with no file shows as `default`; the saved name is kept.

@@ -30,11 +30,17 @@ func (a *App) ConfigFilePath() string {
 }
 
 // PersistSettings writes next to disk, reloads memory, and may restart OBS HTTP.
-// The stored chat theme is kept: only [App.SetChatTheme] changes it.
-// So a stale Configuration form cannot overwrite the Home choice.
+// A changed chat theme must be valid and in the theme list; empty means default.
+// When the chat theme changes, open OBS chat pages that follow it move to it.
 func (a *App) PersistSettings(next config.Settings) error {
+	if cur, _ := a.SettingsSnapshot(); next.Chat.Theme != cur.Chat.Theme {
+		name, err := a.checkChatTheme(next.Chat.Theme)
+		if err != nil {
+			return err
+		}
+		next.Chat.Theme = name
+	}
 	a.mu.Lock()
-	next.Chat = a.settings.Chat
 	old := a.settings
 	if err := a.saveSettingsLocked(next); err != nil {
 		a.mu.Unlock()
@@ -49,8 +55,15 @@ func (a *App) PersistSettings(next config.Settings) error {
 			a.installOverlayLocked(false)
 		}
 	}
+	srv := a.httpSrv
+	newTheme := a.settings.Chat.Theme
+	themeChanged := newTheme != old.Chat.Theme
 	a.mu.Unlock()
 	a.syncInterruptHotkey()
+	if themeChanged && srv != nil {
+		// checkChatTheme passed, so newTheme is the effective name.
+		srv.PublishChatTheme(newTheme)
+	}
 	return httpErr
 }
 

@@ -6,8 +6,6 @@ export function ChatURLWithTheme(arg1:string):Promise<string>;
 
 export function GetChatTheme():Promise<string>;
 
-export function GetChatThemes():Promise<Array<home.ChatTheme>>;
-
 export function GetOBSStatus():Promise<home.OBSStatus>;
 
 export function GetRunStatus():Promise<home.RunStatus>;
@@ -15,10 +13,6 @@ export function GetRunStatus():Promise<home.RunStatus>;
 export function InterruptTTS():Promise<void>;
 
 export function LookupLatestStream(arg1:string,arg2:string):Promise<home.StreamLookup>;
-
-export function OpenThemesFolder():Promise<void>;
-
-export function SetChatTheme(arg1:string):Promise<void>;
 
 export function Start():Promise<void>;
 

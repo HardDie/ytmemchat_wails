@@ -38,6 +38,21 @@ type SettingsForm struct {
 	// Debug logs chat, command matching, and TTS. Off by default.
 	// The same flag is sent on OBS WebSocket events.
 	Debug bool `json:"debug"`
+	// ChatTheme is the OBS chat theme name. GetSettings gives the effective
+	// name: a saved theme whose file is gone shows as "default".
+	// Save keeps the stored name when this is empty or still the effective name.
+	ChatTheme string `json:"chatTheme"`
+}
+
+// ChatTheme is one chat theme for the Configuration theme select.
+type ChatTheme struct {
+	// Name is the theme name for ?theme=.
+	Name string `json:"name"`
+	// Builtin is true when the app ships this theme.
+	Builtin bool `json:"builtin"`
+	// User is true when the user themes folder has it.
+	// With Builtin also true, the user file overrides the shipped one.
+	User bool `json:"user"`
 }
 
 // TTSVoice is one installed OS voice for the settings list.

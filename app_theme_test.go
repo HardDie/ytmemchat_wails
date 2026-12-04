@@ -98,9 +98,9 @@ func TestChatTheme_defaultWhenUnset(t *testing.T) {
 	}
 }
 
-func TestSetChatTheme_savesAndPersists(t *testing.T) {
+func TestSaveChatTheme_savesAndPersists(t *testing.T) {
 	a, root := themeTestApp(t)
-	if err := a.SetChatTheme("try-to-play-dark-1440"); err != nil {
+	if err := saveChatTheme(a, "try-to-play-dark-1440"); err != nil {
 		t.Fatal(err)
 	}
 	if got := a.ChatTheme(); got != "try-to-play-dark-1440" {
@@ -116,14 +116,14 @@ func TestSetChatTheme_savesAndPersists(t *testing.T) {
 	}
 }
 
-func TestSetChatTheme_keepsOtherSettings(t *testing.T) {
+func TestSaveChatTheme_keepsOtherSettings(t *testing.T) {
 	a, _ := themeTestApp(t)
 	cur, _ := a.SettingsSnapshot()
 	cur.Youtube.StreamID = "liveid"
 	if err := a.PersistSettings(cur); err != nil {
 		t.Fatal(err)
 	}
-	if err := a.SetChatTheme("try-to-play-dark-1080"); err != nil {
+	if err := saveChatTheme(a, "try-to-play-dark-1080"); err != nil {
 		t.Fatal(err)
 	}
 	got, _ := a.SettingsSnapshot()
@@ -132,15 +132,15 @@ func TestSetChatTheme_keepsOtherSettings(t *testing.T) {
 	}
 }
 
-func TestSetChatTheme_rejectsBadNames(t *testing.T) {
+func TestSaveChatTheme_rejectsBadNames(t *testing.T) {
 	a, _ := themeTestApp(t)
-	if err := a.SetChatTheme("../x"); !errors.Is(err, theme.ErrInvalidName) {
+	if err := saveChatTheme(a, "../x"); !errors.Is(err, theme.ErrInvalidName) {
 		t.Fatalf("invalid: %v", err)
 	}
-	if err := a.SetChatTheme("Bad Name"); !errors.Is(err, theme.ErrInvalidName) {
+	if err := saveChatTheme(a, "Bad Name"); !errors.Is(err, theme.ErrInvalidName) {
 		t.Fatalf("invalid: %v", err)
 	}
-	if err := a.SetChatTheme("missing"); !errors.Is(err, theme.ErrNotFound) {
+	if err := saveChatTheme(a, "missing"); !errors.Is(err, theme.ErrNotFound) {
 		t.Fatalf("missing: %v", err)
 	}
 	got, _ := a.SettingsSnapshot()
@@ -149,20 +149,20 @@ func TestSetChatTheme_rejectsBadNames(t *testing.T) {
 	}
 }
 
-func TestSaveSettings_keepsChatTheme(t *testing.T) {
+// The form owns the theme now: an unchanged effective name keeps the stored one,
+// and PersistSettings checks any changed name.
+func TestSaveSettings_chatThemeFromForm(t *testing.T) {
 	a, root := themeTestApp(t)
+	if err := saveChatTheme(a, "try-to-play-dark-1440"); err != nil {
+		t.Fatal(err)
+	}
 	c := configuration.New(a)
 	form := c.GetSettings()
-	if err := a.SetChatTheme("try-to-play-dark-1440"); err != nil {
-		t.Fatal(err)
+	if form.ChatTheme != "try-to-play-dark-1440" {
+		t.Fatalf("form %q", form.ChatTheme)
 	}
 	form.StreamID = "liveid"
 	if err := c.SaveSettings(form); err != nil {
-		t.Fatal(err)
-	}
-	stale, _ := a.SettingsSnapshot()
-	stale.Chat.Theme = "default"
-	if err := a.PersistSettings(stale); err != nil {
 		t.Fatal(err)
 	}
 	disk, err := config.NewStore(filepath.Join(root, config.FileName)).Load()
@@ -172,13 +172,18 @@ func TestSaveSettings_keepsChatTheme(t *testing.T) {
 	if disk.Chat.Theme != "try-to-play-dark-1440" || disk.Youtube.StreamID != "liveid" {
 		t.Fatalf("disk %+v", disk)
 	}
+	cur, _ := a.SettingsSnapshot()
+	cur.Chat.Theme = "missing"
+	if err := a.PersistSettings(cur); !errors.Is(err, theme.ErrNotFound) {
+		t.Fatalf("missing: %v", err)
+	}
 }
 
 func TestChatTheme_missingFallsBackAndReturns(t *testing.T) {
 	a, root := themeTestApp(t)
 	file := filepath.Join(root, "themes", "mine.json")
 	writeFile(t, file, `{}`)
-	if err := a.SetChatTheme("mine"); err != nil {
+	if err := saveChatTheme(a, "mine"); err != nil {
 		t.Fatal(err)
 	}
 	base := a.GetOBSStatus().ChatURL

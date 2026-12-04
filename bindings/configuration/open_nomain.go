@@ -1,6 +1,6 @@
 //go:build nomain
 
-package home
+package configuration
 
 // openFolder is a no-op in unit tests.
 func openFolder(string) error { return nil }

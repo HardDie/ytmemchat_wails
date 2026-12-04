@@ -8,9 +8,18 @@ import (
 
 	"github.com/gorilla/websocket"
 
+	"github.com/HardDie/ytmemchat_wails/bindings/configuration"
 	"github.com/HardDie/ytmemchat_wails/internal/obs"
 	"github.com/HardDie/ytmemchat_wails/pkg/version"
 )
+
+// saveChatTheme saves name the way the window does: Configuration form and Save.
+func saveChatTheme(a *App, name string) error {
+	c := configuration.New(a)
+	form := c.GetSettings()
+	form.ChatTheme = name
+	return c.SaveSettings(form)
+}
 
 func dialFollowChat(t *testing.T, base, query string) *websocket.Conn {
 	t.Helper()
@@ -33,13 +42,13 @@ func readFollowChat(t *testing.T, c *websocket.Conn) obs.ChatEvent {
 	return got
 }
 
-func TestSetChatTheme_publishes(t *testing.T) {
+func TestSaveChatTheme_publishes(t *testing.T) {
 	a, base := startThemeAppWith(t, t.TempDir())
 	c := dialFollowChat(t, base, "")
 	if got := readFollowChat(t, c); got.Type != string(obs.PayloadTypeChatTheme) || got.Theme != "default" {
 		t.Fatalf("hello %+v", got)
 	}
-	if err := a.SetChatTheme("try-to-play-dark-1080"); err != nil {
+	if err := saveChatTheme(a, "try-to-play-dark-1080"); err != nil {
 		t.Fatal(err)
 	}
 	if got := readFollowChat(t, c); got.Type != string(obs.PayloadTypeChatTheme) || got.Theme != "try-to-play-dark-1080" {
@@ -48,16 +57,16 @@ func TestSetChatTheme_publishes(t *testing.T) {
 }
 
 // A failed save sends nothing: the next event is the later good pick.
-func TestSetChatTheme_failurePublishesNothing(t *testing.T) {
+func TestSaveChatTheme_failurePublishesNothing(t *testing.T) {
 	a, base := startThemeAppWith(t, t.TempDir())
 	c := dialFollowChat(t, base, "")
 	readFollowChat(t, c)
 	for _, bad := range []string{"nope", "../x"} {
-		if err := a.SetChatTheme(bad); err == nil {
+		if err := saveChatTheme(a, bad); err == nil {
 			t.Fatalf("%q: want error", bad)
 		}
 	}
-	if err := a.SetChatTheme("try-to-play-dark-1440"); err != nil {
+	if err := saveChatTheme(a, "try-to-play-dark-1440"); err != nil {
 		t.Fatal(err)
 	}
 	if got := readFollowChat(t, c); got.Theme != "try-to-play-dark-1440" {
@@ -65,16 +74,35 @@ func TestSetChatTheme_failurePublishesNothing(t *testing.T) {
 	}
 }
 
-func TestSetChatTheme_noServer(t *testing.T) {
+// A save that keeps the theme sends nothing: the next event is the later pick.
+func TestSaveSettings_sameThemePublishesNothing(t *testing.T) {
+	a, base := startThemeAppWith(t, t.TempDir())
+	c := dialFollowChat(t, base, "")
+	readFollowChat(t, c)
+	conf := configuration.New(a)
+	form := conf.GetSettings()
+	form.StreamID = "liveid"
+	if err := conf.SaveSettings(form); err != nil {
+		t.Fatal(err)
+	}
+	if err := saveChatTheme(a, "try-to-play-dark-1080"); err != nil {
+		t.Fatal(err)
+	}
+	if got := readFollowChat(t, c); got.Theme != "try-to-play-dark-1080" {
+		t.Fatalf("%+v", got)
+	}
+}
+
+func TestSaveChatTheme_noServer(t *testing.T) {
 	a, _ := themeTestApp(t)
-	if err := a.SetChatTheme("try-to-play-dark-1080"); err != nil {
+	if err := saveChatTheme(a, "try-to-play-dark-1080"); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestChatPageFollowsSavedTheme(t *testing.T) {
 	a, base := startThemeAppWith(t, t.TempDir())
-	if err := a.SetChatTheme("try-to-play-dark-1440"); err != nil {
+	if err := saveChatTheme(a, "try-to-play-dark-1440"); err != nil {
 		t.Fatal(err)
 	}
 	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error {
@@ -104,7 +132,7 @@ func TestChatPageFollowsSavedTheme(t *testing.T) {
 func TestChatPageFollowsThemeFromConfig(t *testing.T) {
 	root := t.TempDir()
 	first, _ := startThemeAppWith(t, root)
-	if err := first.SetChatTheme("try-to-play-dark-1080"); err != nil {
+	if err := saveChatTheme(first, "try-to-play-dark-1080"); err != nil {
 		t.Fatal(err)
 	}
 	a, base := startThemeAppWith(t, root)

@@ -26,21 +26,21 @@ The `try-to-play-dark` themes have no row background and a transparent page, so 
 http://127.0.0.1:8080/obs/chat?theme=try-to-play-dark-1080&transparent=0
 ```
 
-## Pick a theme in Home
+## Pick a theme in Configuration
 
-The **Theme** list sits next to the Chat URL on **Home**. `default` is first.
+The **Chat theme** card is on **Configuration**. `default` is first.
 
-1. Pick a theme. The app saves it at once and restores it on the next launch.
-2. The shown Chat URL gets `?theme=<name>`. `default` adds nothing.
-3. Click **Copy** and paste the URL into the OBS Browser Source.
+1. Pick a theme and click **Save changes**. The app restores it on the next launch.
+2. The Chat URL on **Home** gets `?theme=<name>`. `default` adds nothing. **Change** next to it opens Configuration.
+3. Click **Copy** on Home and paste the URL into the OBS Browser Source.
 
 Your own themes show a `user` marker. A user file with a built-in name shows `user override`.
 
 Click **Refresh** after you add or remove a theme file. **Open themes folder** creates the user `themes/` folder if needed and opens it.
 
-If the saved theme file is gone, the list shows `default` and the Chat URL has no `theme`. The app keeps the saved name. Put the file back and click **Refresh** to get it again.
+If the saved theme file is gone, the list shows `default` and the Chat URL has no `theme`. The app keeps the saved name, even when you save other settings. Put the file back and click **Refresh** to get it again.
 
-Picking a theme also switches open chat sources in OBS; there is no URL to edit. A source loaded later gets the picked theme too. To keep one source on its own theme, add `autoupdate=false` to its URL. See [Chat URL](Chat-URL).
+Saving a new theme also switches open chat sources in OBS; there is no URL to edit. A source loaded later gets the picked theme too. To keep one source on its own theme, add `autoupdate=false` to its URL. See [Chat URL](Chat-URL).
 
 ## Where your themes and fonts go
 
@@ -251,13 +251,13 @@ Custom channel emoji stay as `:name:` text.
 
 ## Add your own theme
 
-1. On **Home**, click **Open themes folder**.
+1. On **Configuration**, click **Open themes folder**.
 2. Copy a built-in theme as a start. Save the example above as `my-theme-1080.json`.
 3. Change the values you want. Keep the name in lower case.
 4. For a new font, make `fonts/<family-slug>/` next to `themes/`. Add `font.css` and the font files with lower-case names.
 5. Set `family` in the theme to the font family name.
-6. On **Home**, click **Refresh**. Pick `my-theme-1080 · user`.
-7. Click **Copy** and paste the URL into the OBS Browser Source.
+6. On **Configuration**, click **Refresh**. Pick `my-theme-1080 · user` and click **Save changes**.
+7. Open chat sources switch to it. For a new source, copy the Chat URL from **Home**.
 8. Send a line from [Test](Test) to see it.
 
 To change a built-in theme, save a file with the same name in your `themes/` folder. Yours wins and shows as `user override`.

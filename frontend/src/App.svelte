@@ -4,19 +4,18 @@
   import {
     ChatURLWithTheme,
     GetChatTheme,
-    GetChatThemes,
     GetOBSStatus,
     GetRunStatus,
     InterruptTTS,
     LookupLatestStream,
-    OpenThemesFolder,
-    SetChatTheme,
     Start,
     Stop,
   } from '../wailsjs/go/home/Home.js'
   import {
     ConfigPath,
+    GetChatThemes,
     GetSettings,
+    OpenThemesFolder,
     PickCommandsFile,
     PickMediaDirectory,
     SaveSettings,
@@ -67,8 +66,11 @@
   let starting = $state(false)
   let lookingUp = $state(false)
   let obs: home.OBSStatus | null = $state(null)
-  let chatThemes: home.ChatTheme[] = $state([])
+  let chatThemes: configuration.ChatTheme[] = $state([])
+  /* Configuration form value; saved with the other settings. */
   let chatTheme = $state('default')
+  /* Saved theme for the Home Chat URL. */
+  let savedChatTheme = $state('default')
   let chatUrl = $state('')
   let run: home.RunStatus | null = $state(null)
   let appVersion = $state('')
@@ -103,6 +105,7 @@
     interruptHotkeyError = s.interruptHotkeyError ?? ''
     apiKeyInKeychain = !!s.apiKeyInKeychain
     debug = !!s.debug
+    chatTheme = s.chatTheme || 'default'
   }
 
   function formPayload(): configuration.SettingsForm {
@@ -122,36 +125,21 @@
       interruptHotkeyEnabled,
       interruptHotkeyChord,
       debug,
+      chatTheme,
     })
   }
 
   async function refreshOBS(): Promise<void> {
     obs = await GetOBSStatus()
-    chatUrl = await ChatURLWithTheme(chatTheme)
+    savedChatTheme = (await GetChatTheme()) || 'default'
+    chatUrl = await ChatURLWithTheme(savedChatTheme)
   }
 
+  /* Re-reads the theme list. The form pick stays until Save. */
   async function refreshThemes(): Promise<void> {
     try {
       chatThemes = (await GetChatThemes()) ?? []
-      chatTheme = (await GetChatTheme()) || 'default'
-      chatUrl = await ChatURLWithTheme(chatTheme)
-    } catch (e) {
-      notify(String(e), 'err')
-    }
-  }
-
-  async function pickChatTheme(name: string): Promise<void> {
-    const prev = chatTheme
-    chatTheme = name
-    try {
-      await SetChatTheme(name)
-    } catch (e) {
-      chatTheme = prev
-      notify(String(e), 'err')
-      return
-    }
-    try {
-      chatUrl = await ChatURLWithTheme(name)
+      await refreshOBS()
     } catch (e) {
       notify(String(e), 'err')
     }
@@ -434,6 +422,10 @@
           interruptHotkeyError={interruptHotkeyError}
           {apiKeyInKeychain}
           bind:debug
+          bind:chatTheme
+          {chatThemes}
+          onRefreshThemes={refreshThemes}
+          onOpenThemes={openThemesFolder}
           {saving}
           {configPath}
           onSave={async () => {
@@ -459,7 +451,7 @@
       {:else if page === 'update'}
         <UpdatePane current={appVersion} status={updateStatus} busy={updateBusy} downloaded={updateDownloaded} progress={updateProgress} onCheck={checkUpdate} onDownload={downloadUpdate} onApply={applyUpdate} onOpen={openReleases} />
       {:else}
-        <HomePane {run} {obs} {streamId} {apiKey} {starting} {lookingUp} interruptHotkeyEnabled={interruptHotkeyEnabled} interruptHotkeyChord={interruptHotkeyChord} interruptHotkeyError={interruptHotkeyError} onStart={start} onStop={stop} onInterrupt={interruptTTS} onLookup={lookupLatest} onCopyChat={copyChat} onCopyOverlay={copyOverlay} {chatUrl} {chatThemes} {chatTheme} onChatTheme={pickChatTheme} onRefreshThemes={refreshThemes} onOpenThemes={openThemesFolder} />
+        <HomePane {run} {obs} {streamId} {apiKey} {starting} {lookingUp} interruptHotkeyEnabled={interruptHotkeyEnabled} interruptHotkeyChord={interruptHotkeyChord} interruptHotkeyError={interruptHotkeyError} onStart={start} onStop={stop} onInterrupt={interruptTTS} onLookup={lookupLatest} onCopyChat={copyChat} onCopyOverlay={copyOverlay} {chatUrl} chatTheme={savedChatTheme} onChangeTheme={() => { page = 'config' }} />
       {/if}
     </div>
 

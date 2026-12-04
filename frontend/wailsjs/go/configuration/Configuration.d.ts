@@ -4,9 +4,13 @@ import {configuration} from '../models';
 
 export function ConfigPath():Promise<string>;
 
+export function GetChatThemes():Promise<Array<configuration.ChatTheme>>;
+
 export function GetSettings():Promise<configuration.SettingsForm>;
 
 export function GetTTSVoices():Promise<Array<configuration.TTSVoice>>;
+
+export function OpenThemesFolder():Promise<void>;
 
 export function PickCommandsFile():Promise<string>;
 

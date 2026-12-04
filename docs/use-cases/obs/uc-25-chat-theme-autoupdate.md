@@ -1,15 +1,15 @@
-# UC-25: Chat pages follow the Home theme pick
+# UC-25: Chat pages follow the saved theme
 
 **Module:** `internal/obs` (wired by `app_theme.go`)  
 **Status:** Implemented  
-**Actors:** Operator in the Home pane, OBS Browser Source  
+**Actors:** Operator in the Configuration pane, OBS Browser Source  
 **Goal:** Open chat sources switch to the picked theme with no URL edit  
 **Preconditions:** OBS HTTP is up; a chat source is open without `autoupdate=false`  
 
 ## Main scenario (happy path)
 
-1. The operator picks a theme in **Home**, such as `try-to-play-dark-1440`.
-2. `SetChatTheme` saves it in `config.json` as `chat.theme`.
+1. The operator picks a theme in **Configuration** and clicks **Save changes**.
+2. `SaveSettings` saves it in `config.json` as `chat.theme`.
 3. The app sends `chat_theme` with `theme` on the chat socket.
 4. Each chat page compares the name with its own `theme` query.
 5. A page with another theme calls `location.replace`.
@@ -29,6 +29,7 @@
 * **7b. Same case with an old `v`:** the `v` redirect runs first, then the theme redirect.
 * **7c. Saved theme file removed:** the page follows `default` on its next load.
 * **8a. OBS served the page from cache:** the connect event moves it.
+* **2b. Save with the theme unchanged:** nothing is sent.
 
 ## Postconditions
 

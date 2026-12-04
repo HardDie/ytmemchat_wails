@@ -15,11 +15,8 @@
     onCopyChat: () => void;
     onCopyOverlay: () => void;
     chatUrl: string;
-    chatThemes: home.ChatTheme[];
     chatTheme: string;
-    onChatTheme: (name: string) => Promise<void>;
-    onRefreshThemes: () => Promise<void>;
-    onOpenThemes: () => Promise<void>;
+    onChangeTheme: () => void;
     interruptHotkeyEnabled: boolean;
     interruptHotkeyChord: string;
     interruptHotkeyError: string;
@@ -39,11 +36,8 @@
     onCopyChat,
     onCopyOverlay,
     chatUrl,
-    chatThemes,
     chatTheme,
-    onChatTheme,
-    onRefreshThemes,
-    onOpenThemes,
+    onChangeTheme,
     interruptHotkeyEnabled,
     interruptHotkeyChord,
     interruptHotkeyError
@@ -81,12 +75,6 @@
   let quotaSearchLimit = $derived(run && run.quotaSearchLimit ? run.quotaSearchLimit : 100)
   let quotaRemaining = $derived(Math.max(0, quotaUnitsLimit - quotaUnits))
   let quotaClass = $derived(quotaRemaining === 0 ? 'quota-danger' : quotaRemaining < 3600 ? 'quota-warn' : '')
-
-  function themeLabel(t: home.ChatTheme): string {
-    if (t.user && t.builtin) return `${t.name} · user override`
-    if (t.user) return `${t.name} · user`
-    return t.name
-  }
 
   function fmtQuota(n: number): string {
     return n.toLocaleString('en-US')
@@ -167,17 +155,12 @@
       <code>{chatUrl || obs.chatUrl}</code>
       <button class="btn btn-small" type="button" onclick={onCopyChat}>Copy</button>
     </p>
-    <div class="theme-row">
+    <p class="url-row">
       <span>Theme</span>
-      <select aria-label="Chat theme" value={chatTheme} onchange={(e) => onChatTheme(e.currentTarget.value)}>
-        {#each chatThemes as t}
-          <option value={t.name}>{themeLabel(t)}</option>
-        {/each}
-      </select>
-      <button class="btn btn-small" title="Read the themes folder again" type="button" onclick={onRefreshThemes}>Refresh</button>
-      <button class="btn btn-small" title="Open the user themes folder" type="button" onclick={onOpenThemes}>Open themes folder</button>
-    </div>
-    <p class="hint">The theme is saved. Open chat sources switch to it too. Add <code>autoupdate=false</code> to keep one fixed.</p>
+      <code>{chatTheme}</code>
+      <button class="btn btn-small" title="Pick the chat theme in Configuration" type="button" onclick={onChangeTheme}>Change</button>
+    </p>
+    <p class="hint">Open chat sources follow this theme. Add <code>autoupdate=false</code> to keep one fixed.</p>
     <p class="url-row">
       <span>Overlay</span>
       <code>{obs.overlayUrl}</code>

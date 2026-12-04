@@ -21,6 +21,10 @@
     interruptHotkeyError: string;
     apiKeyInKeychain: boolean;
     debug: boolean;
+    chatTheme: string;
+    chatThemes: configuration.ChatTheme[];
+    onRefreshThemes: () => Promise<void>;
+    onOpenThemes: () => Promise<void>;
     saving: boolean;
     configPath: string;
     onSave: () => Promise<void>;
@@ -48,6 +52,10 @@
     interruptHotkeyError,
     apiKeyInKeychain,
     debug = $bindable(),
+    chatTheme = $bindable(),
+    chatThemes,
+    onRefreshThemes,
+    onOpenThemes,
     saving,
     configPath,
     onSave,
@@ -63,6 +71,12 @@
   let selected = $derived(voices.find((v) => v.name === ttsVoiceName))
   let hasApiKey = $derived(apiKey.trim() !== '')
   let lookupDisabled = $derived(lookingUp || !hasApiKey)
+
+  function themeLabel(t: configuration.ChatTheme): string {
+    if (t.user && t.builtin) return `${t.name} · user override`
+    if (t.user) return `${t.name} · user`
+    return t.name
+  }
 
   function voiceLabel(v: configuration.TTSVoice): string {
     const bits = [v.name]
@@ -230,6 +244,25 @@
   <p class="hint">
     Off: only this PC can open the OBS pages. On: another PC can open them at http://&lt;this PC's IP&gt;:{port.replace(/^:/, '')}/obs/overlay.
   </p>
+</section>
+
+<section class="card">
+  <header class="card-head">
+    <h2>Chat theme</h2>
+  </header>
+  <label class="field">
+    Theme
+    <span class="theme-pick">
+      <select aria-label="Chat theme" bind:value={chatTheme}>
+        {#each chatThemes as t}
+          <option value={t.name}>{themeLabel(t)}</option>
+        {/each}
+      </select>
+      <button class="btn btn-small" title="Read the themes folder again" type="button" onclick={onRefreshThemes}>Refresh</button>
+      <button class="btn btn-small" title="Open the user themes folder" type="button" onclick={onOpenThemes}>Open themes folder</button>
+    </span>
+  </label>
+  <p class="hint">Applied when you save. Open chat sources then switch to it. Add <code>autoupdate=false</code> to a source URL to keep its own theme.</p>
 </section>
 
 <section class="card" class:card-compact={!alertsEnabled}>

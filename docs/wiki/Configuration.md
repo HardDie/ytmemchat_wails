@@ -54,6 +54,14 @@ When it is on, devices on your network can reach the pages, the media folder, an
 
 ---
 
+## Chat theme
+
+The look of the OBS chat page. `default` is first; your own themes show a `user` marker. Click **Save changes** to apply a new pick. Open chat sources then switch to it, and the Chat URL on Home gets `?theme=<name>`. Picking without saving changes nothing.
+
+**Refresh** reads the themes folder again. **Open themes folder** creates it if needed and opens it. Add `autoupdate=false` to a chat source URL to keep its own theme. See [Chat themes](Chat-themes).
+
+---
+
 ## Alerts
 
 Off on first launch. When off, command matching is skipped, and every line can go to TTS if TTS is on.

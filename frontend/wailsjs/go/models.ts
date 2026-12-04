@@ -57,6 +57,22 @@ export namespace commands {
 
 export namespace configuration {
 	
+	export class ChatTheme {
+	    name: string;
+	    builtin: boolean;
+	    user: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new ChatTheme(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.builtin = source["builtin"];
+	        this.user = source["user"];
+	    }
+	}
 	export class SettingsForm {
 	    streamId: string;
 	    apiKey: string;
@@ -75,6 +91,7 @@ export namespace configuration {
 	    interruptHotkeyError: string;
 	    apiKeyInKeychain: boolean;
 	    debug: boolean;
+	    chatTheme: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new SettingsForm(source);
@@ -99,6 +116,7 @@ export namespace configuration {
 	        this.interruptHotkeyError = source["interruptHotkeyError"];
 	        this.apiKeyInKeychain = source["apiKeyInKeychain"];
 	        this.debug = source["debug"];
+	        this.chatTheme = source["chatTheme"];
 	    }
 	}
 	export class TTSVoice {
@@ -124,22 +142,6 @@ export namespace configuration {
 
 export namespace home {
 	
-	export class ChatTheme {
-	    name: string;
-	    builtin: boolean;
-	    user: boolean;
-	
-	    static createFrom(source: any = {}) {
-	        return new ChatTheme(source);
-	    }
-	
-	    constructor(source: any = {}) {
-	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.name = source["name"];
-	        this.builtin = source["builtin"];
-	        this.user = source["user"];
-	    }
-	}
 	export class OBSStatus {
 	    listening: boolean;
 	    error: string;

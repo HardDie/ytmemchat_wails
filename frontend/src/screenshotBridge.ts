@@ -24,6 +24,7 @@ const settings = {
   interruptHotkeyError: '',
   apiKeyInKeychain: true,
   debug: false,
+  chatTheme: 'default',
 }
 
 const obs = {
@@ -49,13 +50,6 @@ const home: Record<string, Fn> = {
   ChatURLWithTheme: (name: unknown) =>
     Promise.resolve(!name || name === 'default' ? obs.chatUrl : `${obs.chatUrl}?theme=${name}`),
   GetChatTheme: ok('default'),
-  SetChatTheme: ok(undefined),
-  GetChatThemes: ok([
-    { name: 'default', builtin: true, user: false },
-    { name: 'try-to-play-dark-1080', builtin: true, user: false },
-    { name: 'try-to-play-dark-1440', builtin: true, user: false },
-  ]),
-  OpenThemesFolder: ok(undefined),
   GetOBSStatus: ok(obs),
   GetRunStatus: ok(run),
   InterruptTTS: ok(undefined),
@@ -70,6 +64,12 @@ const sidebar: Record<string, Fn> = {
 
 const configuration: Record<string, Fn> = {
   ConfigPath: ok('/Users/demo/Library/Application Support/ytmemchat/config.json'),
+  GetChatThemes: ok([
+    { name: 'default', builtin: true, user: false },
+    { name: 'try-to-play-dark-1080', builtin: true, user: false },
+    { name: 'try-to-play-dark-1440', builtin: true, user: false },
+  ]),
+  OpenThemesFolder: ok(undefined),
   GetSettings: ok(settings),
   GetTTSVoices: ok([
     { name: 'Samantha', languages: 'en_US', gender: 'Female', details: '' },

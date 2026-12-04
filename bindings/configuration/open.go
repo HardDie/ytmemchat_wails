@@ -1,6 +1,6 @@
 //go:build !nomain
 
-package home
+package configuration
 
 import (
 	"fmt"

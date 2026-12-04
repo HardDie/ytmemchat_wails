@@ -162,6 +162,26 @@
    8. `CURSOR.md` final pass.
    9. Set this roadmap's status to Done.
 
+### Step 5. Theme pick moves to Configuration
+
+Added after steps 1–4 shipped.
+
+1. Goal
+   1. Browsing themes must not switch the stream; only Save does.
+2. Work
+   1. ADR `docs/architecture/037-chat-theme-in-configuration.md`, plus INDEX row.
+   2. `SettingsForm.chatTheme`; **Save changes** saves it.
+   3. `GetChatThemes` and `OpenThemesFolder` move to the Configuration binding.
+   4. `SetChatTheme` is removed; `PersistSettings` checks and publishes a changed theme.
+   5. Home shows the saved theme read-only, with **Change** to Configuration.
+3. Tests
+   1. Unchanged or empty form theme keeps the stored name.
+   2. A changed theme publishes; an unchanged save publishes nothing.
+   3. A missing theme name is rejected.
+4. Docs
+   1. ADR 033 and 036 window lines, UC-04, UC-24, UC-25, wiki, `CURSOR.md`.
+   2. `make screenshots`.
+
 ## 10. Risks
 
 1. Upgrade changes existing OBS sources.

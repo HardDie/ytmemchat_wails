@@ -53,7 +53,7 @@ Use option 2, plus a server redirect on page load.
 
 ### Positive
 
-1. One Home pick switches every following source.
+1. One saved theme change switches every following source.
 2. The old theme never paints on a fresh load.
 3. A page OBS served from cache still moves on connect.
 
@@ -67,3 +67,4 @@ Use option 2, plus a server redirect on page load.
 
 1. A theme file edited or removed on disk is not pushed.
 2. The overlay page is unchanged.
+3. The pick is saved from Configuration since [037](037-chat-theme-in-configuration.md).

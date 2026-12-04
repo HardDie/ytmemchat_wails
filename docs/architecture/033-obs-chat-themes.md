@@ -82,25 +82,25 @@ Use options 2 and 4.
    6. `effects.enter` names a keyframe in `chat.html`: `slideDown`, `slideUp`, `fadeIn`.
    7. `effects.expire_seconds` above 0: fade out over 400ms, then remove the row.
 8. Window
-   1. Home lists themes in a select next to the Chat URL, `default` first.
+   1. Configuration lists themes in a select, `default` first ([037](037-chat-theme-in-configuration.md)).
    2. A user theme shows a `user` marker.
    3. A user copy of a built-in name shows `user override`.
-   4. Picking one rewrites the shown and copied Chat URL.
+   4. Saving one rewrites the Chat URL shown and copied on Home.
    5. Go builds that URL.
    6. `default` or an unknown name drops the `theme` query.
    7. The choice is saved in `config.json` as `chat.theme`.
    8. **Refresh** re-reads the list from disk.
    9. **Open themes folder** creates `themes/` if needed.
    10. It then opens that folder in the OS file manager.
-   11. Picking a theme saves it at once via `SetChatTheme`.
-   12. It writes only `chat.theme`; other settings stay as they are.
+   11. **Save changes** saves the pick with the other settings ([037](037-chat-theme-in-configuration.md)).
+   12. Empty, or the effective name unchanged, keeps the stored name.
    13. Empty or missing `chat.theme` means `default`.
-   14. The Configuration save keeps the stored theme; a stale form cannot overwrite it.
+   14. The Configuration form owns the theme ([037](037-chat-theme-in-configuration.md)).
    15. On load, Go resolves the saved name against the current list (`GetChatTheme`).
    16. A saved theme with no file shows as `default`; the Chat URL has no `theme` query.
    17. The saved name is not rewritten, so a file put back later is used again.
    18. Invalid or unknown names are rejected on save.
-   19. A pick also moves open chat pages that follow it ([036](036-chat-theme-autoupdate.md)).
+   19. A saved change also moves open chat pages that follow it ([036](036-chat-theme-autoupdate.md)).
 9. Page background
    1. The theme `page` key owns the page fill.
    2. `page.background` is the opaque color; `default` keeps `#18181b`.
@@ -127,5 +127,5 @@ Use options 2 and 4.
 
 ### Neutral
 
-1. OBS reads the theme from the Browser Source URL, unless the page follows the Home pick ([036](036-chat-theme-autoupdate.md)).
+1. OBS reads the theme from the Browser Source URL, unless the page follows the saved theme ([036](036-chat-theme-autoupdate.md)).
 2. Stream tool themes are copied by hand; there is no importer.

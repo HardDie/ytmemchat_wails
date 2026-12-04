@@ -20,13 +20,13 @@ Add query parameters after `?`, joined with `&`. Restart or refresh the Browser 
 | `fontSize` | the theme size (`16px` in `default`) | A CSS size **with a unit**, for example `20px` or `1.25rem` | Message text size (author name and body). Avatars stay 32px. |
 | `cap` | `100` | Positive integer, or `0` / `none` / `off` / `unlimited` | How many newest chat rows to keep. `0` and the named values mean no cap. |
 | `theme` | `default` | A theme name, such as `try-to-play-dark-1080` | Loads that chat theme. An unknown name uses `default`. `fontSize` still wins over the theme's size. See [Chat themes](Chat-themes). |
-| `autoupdate` | on | `0` / `false` to turn off | On: the page follows the theme you pick on **Home** and switches by itself, even if the URL has its own `theme`. Off: the page keeps the `theme` in its URL. |
+| `autoupdate` | on | `0` / `false` to turn off | On: the page follows the theme saved in **Configuration** and switches by itself, even if the URL has its own `theme`. Off: the page keeps the `theme` in its URL. |
 
 Empty values and unknown names are ignored.
 
-On **Home**, the **Theme** list next to the Chat URL adds `theme` for you. Pick a theme, then **Copy**. The app saves your choice and restores it on the next launch. If the saved theme file is gone, the list shows `default` and the Chat URL has no `theme`; put the file back and click **Refresh** to get it again. Themes you add to the user folder show with a `user` marker. Click **Refresh** after adding a file, or **Open themes folder** to find the folder.
+Pick the theme on **Configuration** under **Chat theme**, then **Save changes**. The Chat URL on **Home** then has `theme` for you; click **Copy**. The app restores your choice on the next launch. If the saved theme file is gone, the list shows `default` and the Chat URL has no `theme`; put the file back and click **Refresh** to get it again. Themes you add to the user folder show with a `user` marker. Click **Refresh** after adding a file, or **Open themes folder** to find the folder.
 
-Open chat sources follow your pick. The page reloads with the new `theme` and keeps your other values; lines on screen are cleared. When OBS loads a source later, it gets the picked theme too. Add `autoupdate=false` to a source that must keep its own theme, for example when two sources use different themes.
+Open chat sources follow your saved theme. The page reloads with the new `theme` and keeps your other values; lines on screen are cleared. When OBS loads a source later, it gets the picked theme too. Add `autoupdate=false` to a source that must keep its own theme, for example when two sources use different themes.
 
 `v` is not one of these. The app adds it (the release tag, or the commit while developing) so OBS loads the page and `script.js` for the running build. Leave it off the Browser Source URL.
 
@@ -54,7 +54,7 @@ http://127.0.0.1:8080/obs/chat?theme=try-to-play-dark-1440
 
 The `try-to-play-dark` themes are already transparent. Add `transparent=0` to see them on their dark page color, for example in a normal browser.
 
-A fixed theme that ignores the **Home** pick:
+A fixed theme that ignores the saved theme:
 
 ```text
 http://127.0.0.1:8080/obs/chat?theme=try-to-play-dark-1080&autoupdate=false

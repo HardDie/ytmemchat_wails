@@ -20,6 +20,9 @@ type api interface {
 	ConfigFilePath() string
 	PersistSettings(next config.Settings) error
 	DialogContext() context.Context
+	ChatTheme() string
+	ChatThemes() []ChatTheme
+	ThemesFolder() (string, error)
 }
 
 // New wraps the application core for the Configuration pane.
@@ -35,16 +38,24 @@ func (c *Configuration) ConfigPath() string {
 // GetSettings returns the current settings for the window.
 func (c *Configuration) GetSettings() SettingsForm {
 	s, hotkeyErr := c.app.SettingsSnapshot()
-	return formFrom(s, hotkeyErr)
+	f := formFrom(s, hotkeyErr)
+	f.ChatTheme = c.app.ChatTheme()
+	return f
 }
 
 // SaveSettings writes the settings form. Empty stream ID is allowed.
 // Changing listen port, LAN mode, media path, or the webhook flag restarts OBS HTTP.
+// A changed chat theme must be in the theme list.
 // Errors never include the API key.
 func (c *Configuration) SaveSettings(in SettingsForm) error {
 	cur, _ := c.app.SettingsSnapshot()
 	next := cur
 	applyForm(&next, in)
+	// The form shows the effective theme. Empty or unchanged keeps the stored
+	// name, so a theme file put back later is used again.
+	if name := strings.TrimSpace(in.ChatTheme); name != "" && name != c.app.ChatTheme() {
+		next.Chat.Theme = name
+	}
 	return c.app.PersistSettings(next)
 }
 

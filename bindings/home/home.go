@@ -24,11 +24,8 @@ type api interface {
 	DialogContext() context.Context
 	LookupBroadcast(ctx context.Context, apiKey, videoID string) (youtube.LatestBroadcast, error)
 	NotifyRun()
-	ChatThemes() []ChatTheme
 	ChatURLWithTheme(name string) string
 	ChatTheme() string
-	SetChatTheme(name string) error
-	ThemesFolder() (string, error)
 }
 
 // New wraps the application core for the Home pane.

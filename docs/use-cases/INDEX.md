@@ -32,7 +32,7 @@ Copy [\_TEMPLATE.md](_TEMPLATE.md) when a module exists here.
 | UC-22 | Test payload badge | `http.go` | Implemented | [badge/uc-22-test-payload-badge.md](badge/uc-22-test-payload-badge.md) |
 | UC-23 | Export and import a command collection | `pkg/archive` | Implemented | [archive/uc-23-export-import-commands.md](archive/uc-23-export-import-commands.md) |
 | UC-24 | Apply a chat theme | `internal/theme` | Implemented | [obs/uc-24-chat-theme.md](obs/uc-24-chat-theme.md) |
-| UC-25 | Chat pages follow the Home theme pick | `internal/obs` | Implemented | [obs/uc-25-chat-theme-autoupdate.md](obs/uc-25-chat-theme-autoupdate.md) |
+| UC-25 | Chat pages follow the saved theme | `internal/obs` | Implemented | [obs/uc-25-chat-theme-autoupdate.md](obs/uc-25-chat-theme-autoupdate.md) |
 
 ## Layout
 

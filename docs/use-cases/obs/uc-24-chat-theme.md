@@ -2,17 +2,17 @@
 
 **Module:** `internal/theme` (served by `internal/obs`)  
 **Status:** Implemented  
-**Actors:** Operator in the Home pane, OBS Browser Source  
+**Actors:** Operator in the Configuration pane, OBS Browser Source  
 **Goal:** The OBS chat page shows the chosen theme from the first paint  
 **Preconditions:** The Wails app is open; OBS HTTP is up  
 
 ## Main scenario (happy path)
 
-1. The operator opens **Home**.
-2. Home lists themes in a select next to the Chat URL, `default` first.
-3. The operator picks a theme, such as `try-to-play-dark-1440`.
-4. `SetChatTheme` saves it in `config.json` as `chat.theme`.
-5. Go rewrites the shown Chat URL to `/obs/chat?theme=<name>`.
+1. The operator opens **Configuration**.
+2. The **Chat theme** card lists themes in a select, `default` first.
+3. The operator picks a theme, such as `try-to-play-dark-1440`, and clicks **Save changes**.
+4. `SaveSettings` saves it in `config.json` as `chat.theme`.
+5. Home shows the Chat URL as `/obs/chat?theme=<name>`.
 6. The operator copies that URL into an OBS Browser Source.
 7. OBS GETs `/obs/chat?theme=<name>`.
 8. The server swaps the theme token for one `<link>` to `/obs/themes/<name>/theme.css`.
@@ -44,6 +44,8 @@
 * **12e. `?transparent=1` set:** the page is transparent whatever the theme says.
 * **12f. `?transparent=0` set:** the page uses the theme `page.background` color.
 * **4a. Pick while chat sources are open:** they switch too; see [UC-25](uc-25-chat-theme-autoupdate.md).
+* **3a. Pick without Save:** nothing is stored; Home and OBS keep the old theme.
+* **4b. Save with the theme unchanged:** the stored name stays, even when its file is gone.
 
 ## Postconditions
 

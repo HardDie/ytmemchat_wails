@@ -8,14 +8,14 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/HardDie/ytmemchat_wails/bindings/home"
+	"github.com/HardDie/ytmemchat_wails/bindings/configuration"
 	"github.com/HardDie/ytmemchat_wails/internal/config"
 	"github.com/HardDie/ytmemchat_wails/internal/obs"
 	"github.com/HardDie/ytmemchat_wails/internal/theme"
 )
 
-// ChatTheme is one entry of the Home theme list.
-type ChatTheme = home.ChatTheme
+// ChatTheme is one entry of the Configuration theme list.
+type ChatTheme = configuration.ChatTheme
 
 // themeEntries lists built-in and user themes, default first.
 // Files are read on each call, so new user files show up.
@@ -80,34 +80,21 @@ func (a *App) savedChatTheme() string {
 	return ""
 }
 
-// SetChatTheme saves name as the chat theme. Other settings stay as they are.
+// checkChatTheme trims name; empty means default.
 // The name must be valid and in the current theme list.
-// After a successful save, open OBS chat pages that follow it move to it.
-func (a *App) SetChatTheme(name string) error {
+// The caller must not hold a.mu: the theme list takes it.
+func (a *App) checkChatTheme(name string) (string, error) {
 	name = strings.TrimSpace(name)
 	if name == "" {
 		name = theme.DefaultName
 	}
 	if !theme.ValidName(name) {
-		return fmt.Errorf("chat theme %q: %w", name, theme.ErrInvalidName)
+		return "", fmt.Errorf("chat theme %q: %w", name, theme.ErrInvalidName)
 	}
 	if !a.hasTheme(name) {
-		return fmt.Errorf("chat theme %q: %w", name, theme.ErrNotFound)
+		return "", fmt.Errorf("chat theme %q: %w", name, theme.ErrNotFound)
 	}
-	a.mu.Lock()
-	next := a.settings
-	next.Chat.Theme = name
-	err := a.saveSettingsLocked(next)
-	srv := a.httpSrv
-	a.mu.Unlock()
-	if err != nil {
-		return err
-	}
-	if srv != nil {
-		// name passed hasTheme, so it is already the effective name.
-		srv.PublishChatTheme(name)
-	}
-	return nil
+	return name, nil
 }
 
 // hasTheme reports whether name is in the current theme list.

@@ -6,12 +6,20 @@ export function ConfigPath() {
   return window['go']['configuration']['Configuration']['ConfigPath']();
 }
 
+export function GetChatThemes() {
+  return window['go']['configuration']['Configuration']['GetChatThemes']();
+}
+
 export function GetSettings() {
   return window['go']['configuration']['Configuration']['GetSettings']();
 }
 
 export function GetTTSVoices() {
   return window['go']['configuration']['Configuration']['GetTTSVoices']();
+}
+
+export function OpenThemesFolder() {
+  return window['go']['configuration']['Configuration']['OpenThemesFolder']();
 }
 
 export function PickCommandsFile() {
