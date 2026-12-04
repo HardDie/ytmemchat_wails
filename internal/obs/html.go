@@ -29,7 +29,7 @@ func (s *Server) serveIndex(w http.ResponseWriter, _ *http.Request) {
 }
 
 func (s *Server) serveChatHTML(w http.ResponseWriter, r *http.Request) {
-	if s.redirectIfStaleVersion(w, r) {
+	if s.redirectIfStaleVersion(w, r) || s.redirectIfOtherTheme(w, r) {
 		return
 	}
 	ver := s.appVersion()

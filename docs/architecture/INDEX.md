@@ -39,3 +39,4 @@ ADRs live in this folder. Number them in order (`001`, `002`, …). Status is on
 | [033](033-obs-chat-themes.md) | OBS chat page themes | Accepted |
 | [034](034-svelte-5-runes.md) | Svelte 5 with runes in the window UI | Accepted |
 | [035](035-command-aliases.md) | Command aliases | Accepted |
+| [036](036-chat-theme-autoupdate.md) | Chat pages follow the saved theme | Accepted |

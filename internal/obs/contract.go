@@ -43,6 +43,9 @@ const (
 	PayloadTypeAppClosed PayloadType = "app_closed"
 	// PayloadTypeChatFlush tells the chat page to remove every on-screen line.
 	PayloadTypeChatFlush PayloadType = "chat_flush"
+	// PayloadTypeChatTheme names the saved chat theme.
+	// A chat page that follows it moves to that theme.
+	PayloadTypeChatTheme PayloadType = "chat_theme"
 )
 
 // OverlayEvent is JSON sent to /obs/overlay/ws (same fields as the console overlay).
@@ -87,6 +90,7 @@ type ChatEvent struct {
 	// Type is empty for chat lines.
 	// "app_closed" is a graceful process exit.
 	// "chat_flush" clears every on-screen line.
+	// "chat_theme" names the saved theme in Theme.
 	Type string `json:"type,omitempty"`
 	// AuthorName is the sender display name.
 	AuthorName string `json:"authorName"`
@@ -103,6 +107,8 @@ type ChatEvent struct {
 	// Debug is set when the operator enabled debug logs.
 	// The chat page logs this event when it is true.
 	Debug bool `json:"debug,omitempty"`
+	// Theme is the saved chat theme name on a "chat_theme" event.
+	Theme string `json:"theme,omitempty"`
 }
 
 // NewChatEvent fills [ChatEvent] with RFC3339 PublishedAt. Zero time uses now.
@@ -126,6 +132,12 @@ func AppClosedChat() ChatEvent {
 // FlushChat tells chat clients to remove every on-screen line.
 func FlushChat() ChatEvent {
 	return ChatEvent{Type: string(PayloadTypeChatFlush)}
+}
+
+// ChatThemeEvent tells chat clients the saved theme is name.
+// A page that follows the saved theme moves to it.
+func ChatThemeEvent(name string) ChatEvent {
+	return ChatEvent{Type: string(PayloadTypeChatTheme), Theme: name}
 }
 
 // InjectedMessage is a fake chat line from POST /api/webhook.
@@ -152,6 +164,10 @@ type Config struct {
 	// Themes holds chat themes and fonts for PathThemes and PathFonts.
 	// Nil means the built-in set only (theme.Builtin).
 	Themes *theme.Store
+	// ChatTheme returns the saved chat theme name.
+	// Chat pages follow it unless QueryAutoUpdate turns that off.
+	// Nil means pages never follow.
+	ChatTheme func() string
 }
 
 // QueryVersion is the cache-bust query on OBS pages, sockets, and script.js.
@@ -160,3 +176,7 @@ const QueryVersion = "v"
 // QueryTheme names the chat theme on PathChat. Empty, invalid, or unknown
 // names link the default theme.
 const QueryTheme = "theme"
+
+// QueryAutoUpdate on PathChat: "0" or "false" keeps the page on its own
+// QueryTheme. Missing or any other value follows [Config] ChatTheme.
+const QueryAutoUpdate = "autoupdate"

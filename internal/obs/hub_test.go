@@ -50,7 +50,9 @@ func TestPublishDuringShutdown_race(t *testing.T) {
 // A socket that registers after shutdown must not stay open.
 func TestServeWSAfterShutdown_closes(t *testing.T) {
 	h := newHub[ChatEvent](slog.Default())
-	ts := httptest.NewServer(http.HandlerFunc(h.serveWS))
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h.serveWS(w, r, nil)
+	}))
 	defer ts.Close()
 	h.shutdown()
 

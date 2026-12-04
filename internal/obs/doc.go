@@ -7,4 +7,6 @@
 //
 // Chat themes and fonts come from the [Config] Themes store
 // (internal/theme) and are served under [PathThemes] and [PathFonts].
+// Chat pages follow the [Config] ChatTheme name unless [QueryAutoUpdate]
+// is off; see [Server.PublishChatTheme].
 package obs

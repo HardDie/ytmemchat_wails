@@ -181,6 +181,10 @@ Chat query `?transparent=1`:
 34. `http.go` creates empty `themes/` and `fonts/` when OBS HTTP starts.
 35. A user name the rule rejects is a Warn log on OBS HTTP start, naming the path and the rename.
 36. `config.ThemesDir` and `config.FontsDir` return the user folders.
+37. Chat `?autoupdate=0` (or `false`) keeps the page on its own `theme` ([036](docs/architecture/036-chat-theme-autoupdate.md)).
+38. Missing or any other `autoupdate` value follows `obs.Config.ChatTheme`.
+39. A following page with another theme gets a 302; only `theme` changes.
+40. The stale `v` redirect runs before the theme redirect.
 
 **Chat WS payload** (same as `ytmemchat/internal/chat/contract.go`, plus control `type`)
 
@@ -192,6 +196,9 @@ Chat query `?transparent=1`:
 6. `isOwner`
 7. optional `type`: empty line, `app_closed`, `chat_flush`
 8. `chat_flush` clears on-screen rows. Overlay is unchanged.
+9. `chat_theme` carries `theme`: the saved theme name.
+10. A following page gets one `chat_theme` on connect.
+11. `PublishChatTheme` sends `chat_theme` to every chat client.
 
 **Overlay WS payload** (same as `ytmemchat/internal/server/contract.go`, plus `app_closed`)
 

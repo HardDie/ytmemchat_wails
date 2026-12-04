@@ -72,7 +72,11 @@ func (h *hub[T]) broadcast(msg T) {
 	}
 }
 
-func (h *hub[T]) serveWS(w http.ResponseWriter, r *http.Request) {
+// serveWS upgrades r and keeps the client until it disconnects.
+// A non-nil hello may return a first message for this client only.
+// It runs under h.mu, so no broadcast slips between it and registration:
+// a newer broadcast always lands after the hello.
+func (h *hub[T]) serveWS(w http.ResponseWriter, r *http.Request, hello func() (T, bool)) {
 	conn, err := upgrader.Upgrade(w, r, nil)
 	if err != nil {
 		h.log.Debug("obs websocket upgrade", "err", err)
@@ -89,6 +93,13 @@ func (h *hub[T]) serveWS(w http.ResponseWriter, r *http.Request) {
 	default:
 	}
 	h.clients[conn] = struct{}{}
+	if hello != nil {
+		if msg, ok := hello(); ok {
+			if err := conn.WriteJSON(msg); err != nil {
+				h.log.Debug("obs websocket hello", "err", err)
+			}
+		}
+	}
 	h.mu.Unlock()
 	defer func() {
 		h.mu.Lock()

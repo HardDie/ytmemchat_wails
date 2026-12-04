@@ -128,14 +128,14 @@ func (s *Server) serveChatWS(w http.ResponseWriter, r *http.Request) {
 	if s.redirectStaleSocket(w, r) {
 		return
 	}
-	s.chat.serveWS(w, r)
+	s.chat.serveWS(w, r, s.chatHello(r.URL.Query()))
 }
 
 func (s *Server) serveOverlayWS(w http.ResponseWriter, r *http.Request) {
 	if s.redirectStaleSocket(w, r) {
 		return
 	}
-	s.overlay.serveWS(w, r)
+	s.overlay.serveWS(w, r, nil)
 }
 
 // Injected is fake chat lines from POST /api/webhook. Receive from app.go.
