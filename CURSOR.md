@@ -199,6 +199,7 @@ Chat query `?transparent=1`:
 9. `chat_theme` carries `theme`: the saved theme name.
 10. A following page gets one `chat_theme` on connect.
 11. `PublishChatTheme` sends `chat_theme` to every chat client.
+12. The page moves with `redirectPage` from `script.js`; only `theme` changes.
 
 **Overlay WS payload** (same as `ytmemchat/internal/server/contract.go`, plus `app_closed`)
 

@@ -44,6 +44,13 @@ const CONNECTING_TIMEOUT_MS = 2500;
 let reconnectTimer = null;
 let connectingTimer = null;
 let versionRedirecting = false;
+
+/* Leaves for url without the "disconnected" banner on the socket close. */
+/* Used by version_redirect and the chat theme follow (ADR 036). */
+function redirectPage(url) {
+	versionRedirecting = true;
+	window.location.replace(url);
+}
 let websocket = null;
 const wsUri = ((window.location.protocol === 'https:') ? 'wss://' : 'ws://') + window.location.host + window.location.pathname.replace(/\/$/, '') + '/ws' + window.location.search;
 
@@ -107,8 +114,7 @@ function connectWebSocket() {
 			return;
 		}
 		if (data && data.type === 'version_redirect' && data.url) {
-			versionRedirecting = true;
-			window.location.replace(data.url);
+			redirectPage(data.url);
 			return;
 		}
 		handleSocketMessage(event);

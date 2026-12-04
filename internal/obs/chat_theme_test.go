@@ -92,3 +92,30 @@ func TestChatHTMLThemeScript(t *testing.T) {
 		}
 	}
 }
+
+// TestChatHTMLThemeFollow checks the chat_theme hooks: autoupdate off and
+// the same theme stay; a move keeps other queries and uses redirectPage,
+// so the socket close does not flash the disconnected banner.
+func TestChatHTMLThemeFollow(t *testing.T) {
+	html := string(chatHTML)
+	for _, want := range []string{
+		"function themeFollowURL(name)",
+		"if (autoUpdate === '0' || autoUpdate === 'false') return '';",
+		"const current = params.get('theme') || 'default';",
+		"params.delete('theme');",
+		"params.set('theme', name);",
+		"if (msg.type === 'chat_theme') {",
+		"if (url) redirectPage(url);",
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("chat.html missing %q", want)
+		}
+	}
+	js := string(scriptJS)
+	if !strings.Contains(js, "function redirectPage(url)") || !strings.Contains(js, "versionRedirecting = true;") {
+		t.Error("script.js must own redirectPage and set versionRedirecting")
+	}
+	if strings.Count(js, "window.location.replace(") != 1 {
+		t.Error("script.js must leave the page only through redirectPage")
+	}
+}

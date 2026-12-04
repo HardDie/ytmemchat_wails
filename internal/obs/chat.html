@@ -367,6 +367,25 @@
 
     <script>
     /* <====== Messages ======> */
+    /* <====== Theme follow ======> */
+    /* URL that moves this page to the saved theme name, or '' to stay. */
+    /* ?autoupdate=0 or false keeps the page on its own theme (ADR 036). */
+    /* Only theme changes; every other query stays. default drops theme. */
+    function themeFollowURL(name) {
+        const params = new URLSearchParams(window.location.search);
+        const autoUpdate = params.get('autoupdate');
+        if (autoUpdate === '0' || autoUpdate === 'false') return '';
+        const current = params.get('theme') || 'default';
+        if (!name || name === current) return '';
+        if (name === 'default') {
+            params.delete('theme');
+        } else {
+            params.set('theme', name);
+        }
+        const query = params.toString();
+        return window.location.pathname + (query ? '?' + query : '');
+    }
+
     function handleChatMessage(event) {
         let msg;
         try {
@@ -390,6 +409,12 @@
         if (msg.type === 'chat_flush') {
             debugStep('handleChatMessage: chat_flush');
             document.getElementById('chat-container').replaceChildren();
+            return;
+        }
+        if (msg.type === 'chat_theme') {
+            const url = themeFollowURL(msg.theme);
+            debugStep('handleChatMessage: chat_theme', { theme: msg.theme, url: url });
+            if (url) redirectPage(url);
             return;
         }
         debugStep('handleChatMessage: chat line');
