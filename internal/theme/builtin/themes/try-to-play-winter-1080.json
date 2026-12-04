@@ -1,0 +1,64 @@
+{
+  "fonts": {
+    "username": {
+      "family": "Lobster",
+      "weight": 400
+    },
+    "message": {
+      "family": "Manrope",
+      "weight": 500
+    },
+    "badge": {
+      "family": "Manrope",
+      "weight": 700,
+      "letter_spacing": "0.08em",
+      "transform": "uppercase"
+    }
+  },
+  "sizes": {
+    "message": 22,
+    "username": 24,
+    "badge": 15,
+    "line_height": 1.4,
+    "message_gap": 10,
+    "badge_padding": "2px 8px",
+    "badge_radius": 6
+  },
+  "colors": {
+    "message": "#f3f7ff",
+    "usernames": [
+      "#ffb85c",
+      "#ff9ea2",
+      "#8fd6ad",
+      "#b4d6f7",
+      "#ffd9a3"
+    ],
+    "roles": {
+      "owner": {
+        "name": "#ffb85c",
+        "badge_bg": "#e0484f",
+        "badge_text": "#f3f7ff"
+      },
+      "moderator": {
+        "name": "#8fd6ad",
+        "badge_bg": "#2f6b4f",
+        "badge_text": "#e8f1ff"
+      }
+    }
+  },
+  "row": {
+    "background": "radial-gradient(circle, #ffd0d2 1.5px, transparent 2px) right 23px top 13px / 7.5px 7.5px no-repeat, radial-gradient(circle, #e0484f 4.5px, transparent 5px) right 19.5px top 10px / 10.5px 10.5px no-repeat, radial-gradient(circle, #c9373e 4.5px, transparent 5px) right 28.5px top 16.5px / 10.5px 10.5px no-repeat, radial-gradient(circle, #e0484f 4.5px, transparent 5px) right 16.5px top 19.5px / 10.5px 10.5px no-repeat, radial-gradient(ellipse 13px 5px, #3f8a63 88%, transparent 100%) right 34.5px top 9px / 27px 12px no-repeat, radial-gradient(ellipse 13px 5px, #2f6b4f 88%, transparent 100%) right 3px top 12px / 27px 12px no-repeat, radial-gradient(ellipse 2.5px 4px, #ffb85c 90%, transparent 100%) 10.5px 4.5px / 72px 9px repeat-x, radial-gradient(circle, rgba(255, 184, 92, 0.45) 1.5px, transparent 7px) 7px 1.5px / 72px 15px repeat-x, radial-gradient(ellipse 2.5px 4px, #e0484f 90%, transparent 100%) 28.5px 4.5px / 72px 9px repeat-x, radial-gradient(circle, rgba(224, 72, 79, 0.45) 1.5px, transparent 7px) 25px 1.5px / 72px 15px repeat-x, radial-gradient(ellipse 2.5px 4px, #8fd6ad 90%, transparent 100%) 46.5px 4.5px / 72px 9px repeat-x, radial-gradient(circle, rgba(143, 214, 173, 0.45) 1.5px, transparent 7px) 43px 1.5px / 72px 15px repeat-x, radial-gradient(ellipse 2.5px 4px, #b4d6f7 90%, transparent 100%) 64.5px 4.5px / 72px 9px repeat-x, radial-gradient(circle, rgba(180, 214, 247, 0.45) 1.5px, transparent 7px) 61px 1.5px / 72px 15px repeat-x, linear-gradient(135deg, #2f6b4f 30%, transparent 30%) 0 0 / 7.5px 8px repeat-x, linear-gradient(225deg, #2f6b4f 30%, transparent 30%) 0 0 / 7.5px 8px repeat-x, linear-gradient(135deg, #3f8a63 30%, transparent 30%) 4px 0 / 7.5px 6px repeat-x, linear-gradient(225deg, #3f8a63 30%, transparent 30%) 4px 0 / 7.5px 6px repeat-x, linear-gradient(#1f4a36, #1f4a36) 0 0 / 100% 2px no-repeat, repeating-linear-gradient(135deg, #e0484f 0 6px, #f3f7ff 6px 12px) left top / 5px 100% no-repeat, radial-gradient(circle, rgba(232, 241, 255, 0.32) 1.5px, transparent 2px) 4px 5px / 28px 31px, radial-gradient(circle, rgba(232, 241, 255, 0.22) 1px, transparent 1.5px) 14px 17px / 40px 22px, radial-gradient(circle, rgba(232, 241, 255, 0.16) 1px, transparent 1px) 23px 2px / 17px 35px, linear-gradient(135deg, rgba(180, 214, 247, 0.16), rgba(11, 17, 32, 0.6))",
+    "padding": "16.5px 48px 9px 18px",
+    "radius": 9
+  },
+  "avatar": false,
+  "effects": {
+    "text_shadow": "0 0 8px rgba(111, 168, 255, 0.35), 0 2px 3px rgba(7, 10, 18, 0.9)",
+    "enter": "slideDown 0.4s ease-out",
+    "expire_seconds": 0
+  },
+  "page": {
+    "background": "#0e1424",
+    "transparent": true
+  }
+}
