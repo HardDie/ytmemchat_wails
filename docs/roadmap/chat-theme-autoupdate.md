@@ -1,6 +1,6 @@
 # Roadmap: chat page follows the saved theme
 
-* **Status:** Planned
+* **Status:** Done
 * **Date:** 2026-12-04
 * **Authors:** @HardDie
 

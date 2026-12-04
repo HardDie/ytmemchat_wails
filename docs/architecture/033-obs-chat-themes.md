@@ -100,6 +100,7 @@ Use options 2 and 4.
    16. A saved theme with no file shows as `default`; the Chat URL has no `theme` query.
    17. The saved name is not rewritten, so a file put back later is used again.
    18. Invalid or unknown names are rejected on save.
+   19. A pick also moves open chat pages that follow it ([036](036-chat-theme-autoupdate.md)).
 9. Page background
    1. The theme `page` key owns the page fill.
    2. `page.background` is the opaque color; `default` keeps `#18181b`.
@@ -126,5 +127,5 @@ Use options 2 and 4.
 
 ### Neutral
 
-1. OBS reads the theme from the Browser Source URL; settings only keep the Home pick.
+1. OBS reads the theme from the Browser Source URL, unless the page follows the Home pick ([036](036-chat-theme-autoupdate.md)).
 2. Stream tool themes are copied by hand; there is no importer.

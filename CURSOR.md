@@ -167,7 +167,7 @@ Chat query `?transparent=1`:
 20. `--chat-effects-expire-seconds` above 0 fades a row out (400ms), then removes it.
 21. Expire timers skip rows that cap or `chat_flush` already removed.
 22. Enter keyframes in `chat.html`: `slideDown`, `slideUp`, `fadeIn`.
-23. Built-in themes: `default`, `try-to-play-dark-1080`, `try-to-play-dark-1440`.
+23. Built-in themes: `default`, `try-to-play-dark-1080`, `try-to-play-dark-1440`, `try-to-play-winter-1080`, `try-to-play-winter-1440`.
 24. The `try-to-play-dark` pair sizes text for a 1080p or 1440p canvas.
 25. Built-in font: Manrope 500–700 under `builtin/fonts/manrope/` (OFL 1.1).
 26. Font file names must be lower case; `FontFile` serves only `font.css` and font files.
@@ -278,6 +278,8 @@ Idiomatic pattern:
    5. File mode `0600` because the file holds `YOUTUBE_API_KEY`.
    6. `chat.theme` is saved by Home `SetChatTheme`, not by `SaveSettings`.
    7. `PersistSettings` keeps the stored `chat.theme`, so a stale form cannot overwrite it.
+   8. A successful `SetChatTheme` publishes `chat_theme` ([036](docs/architecture/036-chat-theme-autoupdate.md)).
+   9. `obs.Config.ChatTheme` reads an atomic copy of `chat.theme`, never `a.mu`.
 6. **Bindings**
    1. One Wails struct per pane under `bindings/` (`home`, `configuration`, `commands`, `test`).
    2. Sidebar chrome uses `bindings/sidebar`.

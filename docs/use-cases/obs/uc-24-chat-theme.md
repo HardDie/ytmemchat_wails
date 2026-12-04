@@ -43,6 +43,7 @@
 * **12d. Theme `page.transparent` true:** the page has no fill; OBS shows the scene below.
 * **12e. `?transparent=1` set:** the page is transparent whatever the theme says.
 * **12f. `?transparent=0` set:** the page uses the theme `page.background` color.
+* **4a. Pick while chat sources are open:** they switch too; see [UC-25](uc-25-chat-theme-autoupdate.md).
 
 ## Postconditions
 

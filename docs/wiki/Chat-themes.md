@@ -40,7 +40,7 @@ Click **Refresh** after you add or remove a theme file. **Open themes folder** c
 
 If the saved theme file is gone, the list shows `default` and the Chat URL has no `theme`. The app keeps the saved name. Put the file back and click **Refresh** to get it again.
 
-Picking a theme only changes the copied URL. OBS reads the theme from the Browser Source URL, so update the URL there too.
+Picking a theme also switches open chat sources in OBS; there is no URL to edit. A source loaded later gets the picked theme too. To keep one source on its own theme, add `autoupdate=false` to its URL. See [Chat URL](Chat-URL).
 
 ## Where your themes and fonts go
 
