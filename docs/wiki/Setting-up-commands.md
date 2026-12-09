@@ -104,3 +104,46 @@ A file the overlay cannot load disappears. Check that the name in **File** exist
 On **Commands**, **Play random** sends one command that has a file. Open a row menu and click **Play** to send one specific clip. Neither needs a chat line. Both need Alerts On, the overlay Browser Source open, and Home showing **Listening**.
 
 On **Test**, type `@jump` and click **Send**. The chat page shows author `test`, and the overlay plays the clip. **Start** is not required. See [Test](Test).
+
+## Even out clip loudness
+
+Clips from different sources often play at very different loudness. **Volume** can only make a clip quieter. A script in the repository re-encodes clips to one loudness level instead. It is not in the window yet.
+
+You need a [source checkout](https://github.com/HardDie/ytmemchat_wails#from-source), Go, and [ffmpeg](https://ffmpeg.org/) (`ffmpeg` and `ffprobe` on `PATH`).
+
+First run a report. Nothing changes on disk:
+
+```bash
+go run ./scripts/loudnorm -media ~/alerts
+```
+
+It lists each clip from `commands.yaml` with its loudness (LUFS), true peak, and the gain it needs. Then re-encode:
+
+```bash
+go run ./scripts/loudnorm -media ~/alerts -apply
+```
+
+To fix only clips you just added, name them after the flags. Paths are inside the media folder, or absolute:
+
+```bash
+go run ./scripts/loudnorm -media ~/alerts -apply jump.webm clips/boom.mp3
+```
+
+File names do not change, so `commands.yaml` keeps working. Originals are copied to `.loudnorm-backup` inside the media folder the first time. Copy one back to undo. Video is copied as is; only the sound is re-encoded. Pictures and clips without sound are skipped, and so are clips already close to the target.
+
+Once the clips match, old **Volume** values that only fixed loudness are no longer needed. Add `-reset-volume` to `-apply` to clear **Volume** on every clip the script changed. This rewrites `commands.yaml`. Click **Reload** on Commands afterwards.
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `-target` | `-16` | Loudness in LUFS. Lower is quieter. |
+| `-tp` | `-1.5` | Highest true peak in dBTP. |
+| `-tolerance` | `1` | Skip clips already this close to the target (LU). |
+| `-force` | off | Re-encode even clips already at the target. |
+| `-commands` | `<media>/commands.yaml` | Custom commands file. |
+| `-backup` | `<media>/.loudnorm-backup` | Where originals go. |
+
+A clip with sharp peaks can end a little below the target, because the peak limit wins. It then shows "would normalize" on every run. Re-encoding it again does not help. Raise `-tolerance` (for example `2`) instead.
+
+If your ffmpeg has no Vorbis encoder (Homebrew builds do not), Vorbis sound in `.webm` files is re-encoded as Opus. Browsers and OBS play both.
+
+If every clip is too loud or too quiet next to your game and voice, change `-target` and run with `-force`. Then set the overlay Browser Source volume in OBS once.

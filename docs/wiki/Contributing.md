@@ -44,3 +44,4 @@ Each Go package needs a package comment and comments on all exports. Check from 
 | `pkg/update` | Implemented | `go doc -all ./pkg/update` |
 | `pkg/version` | Implemented | `go doc -all ./pkg/version` |
 | `package main` (App core) | Implemented | `go doc -all .` |
+| `scripts/loudnorm` | Implemented | `go doc -all ./scripts/loudnorm` |

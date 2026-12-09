@@ -535,6 +535,7 @@ This file stays lean.
 | OBS chat themes and fonts (load, check, render CSS) | `internal/theme` |
 | GitHub self-update | `pkg/update` (caller passes owner, repo, and binary name) |
 | Build version (git tag or commit) | `pkg/version` |
+| Even out alert clip loudness (CLI, not in the window) | `scripts/loudnorm` ([038](docs/architecture/038-loudnorm-script.md)) |
 | Wails project layout / bindings | [Wails first project](https://wails.io/docs/gettingstarted/firstproject/) |
 
 ### Intended tree (after scaffold + port)
@@ -608,6 +609,9 @@ Official Wails layout:
 │   ├── archive/              # zip of one named document plus selected files
 │   ├── update/               # GitHub release check + verified install
 │   └── version/              # git tag, or short commit hash
+├── scripts/
+│   ├── loudnorm/             # go run: even out alert clip loudness (ffmpeg)
+│   └── screenshots/          # make screenshots (Playwright)
 └── build/
 ```
 

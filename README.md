@@ -70,7 +70,7 @@ Only this computer can open these pages. To open the overlay on another PC, turn
 
 Chat query parameters are on [Chat URL](https://github.com/HardDie/ytmemchat_wails/wiki/Chat-URL).
 
-Meme alerts are [Setting up commands](https://github.com/HardDie/ytmemchat_wails/wiki/Setting-up-commands). Speech is [Text to speech](https://github.com/HardDie/ytmemchat_wails/wiki/Text-to-speech).
+Meme alerts are [Setting up commands](https://github.com/HardDie/ytmemchat_wails/wiki/Setting-up-commands). To make clips equally loud, see [Even out clip loudness](https://github.com/HardDie/ytmemchat_wails/wiki/Setting-up-commands#even-out-clip-loudness). Speech is [Text to speech](https://github.com/HardDie/ytmemchat_wails/wiki/Text-to-speech).
 
 The [Commands](https://github.com/HardDie/ytmemchat_wails/wiki/Commands) editor, a [YouTube API key](https://github.com/HardDie/ytmemchat_wails/wiki/YouTube-API-key), and [Test](https://github.com/HardDie/ytmemchat_wails/wiki/Test) are for later. [Configuration](https://github.com/HardDie/ytmemchat_wails/wiki/Configuration) lists every setting.
 

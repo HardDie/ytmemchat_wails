@@ -41,3 +41,4 @@ ADRs live in this folder. Number them in order (`001`, `002`, …). Status is on
 | [035](035-command-aliases.md) | Command aliases | Accepted |
 | [036](036-chat-theme-autoupdate.md) | Chat pages follow the saved theme | Accepted |
 | [037](037-chat-theme-in-configuration.md) | Chat theme is a Configuration setting | Accepted |
+| [038](038-loudnorm-script.md) | Loudness normalization script for alert clips | Accepted |
