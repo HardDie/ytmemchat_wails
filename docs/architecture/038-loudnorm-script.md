@@ -45,12 +45,18 @@ Use option 1 as a Go script in `scripts/loudnorm`.
 10. The audio encoder follows the source codec, so the extension stays valid.
 11. The source sample rate is kept.
 12. Files without audio are skipped.
-13. Originals go to `<media>/.loudnorm-backup/` once and are never overwritten.
+13. Originals go to `<media>/.loudnorm-backup/` before the first change.
 14. `-reset-volume` clears `volume` on commands whose clip changed.
 15. The script imports `internal/alerts` and does not touch the app runtime.
 16. It reads `ffmpeg -encoders` and falls back when an encoder is missing.
     1. Homebrew ffmpeg has no `libvorbis`.
     2. Vorbis audio in `.webm` then becomes Opus.
+17. Each lossy encode loses a little more, so the script encodes from the original.
+    1. `.loudnorm-backup/manifest.json` keeps the SHA-256 of each file it wrote.
+    2. Clip hash matches the record: encode from the backup.
+    3. Clip hash differs: it is a new clip, and it replaces the backup.
+    4. No record and a backup exists (older run): keep the backup, encode the clip.
+    5. A clip is never more than one encode away from its source.
 
 ## Consequences
 
@@ -68,8 +74,8 @@ Use option 1 as a Go script in `scripts/loudnorm`.
 4. `-reset-volume` rewrites `commands.yaml` and drops YAML comments.
 5. Clips with high peaks may stop short of the target.
    1. The true-peak limit wins over loudness.
-   2. They show as "would normalize" on every run.
-   3. Raise `-tolerance` instead of re-encoding them again.
+   2. A clip below the target whose peak is within 0.5 dB of the limit is skipped.
+   3. Without that skip, every `-apply` re-encoded it with no gain.
 
 ### Neutral
 

@@ -129,7 +129,7 @@ To fix only clips you just added, name them after the flags. Paths are inside th
 go run ./scripts/loudnorm -media ~/alerts -apply jump.webm clips/boom.mp3
 ```
 
-File names do not change, so `commands.yaml` keeps working. Originals are copied to `.loudnorm-backup` inside the media folder the first time. Copy one back to undo. Video is copied as is; only the sound is re-encoded. Pictures and clips without sound are skipped, and so are clips already close to the target.
+File names do not change, so `commands.yaml` keeps working. Originals are copied to `.loudnorm-backup` inside the media folder before the first change. Copy one back to undo. Later runs, including `-force` and a new `-target`, always encode from that original, so quality does not drop with each run. If you replace a clip with a new file under the same name, the script notices and backs up the new file instead. Video is copied as is; only the sound is re-encoded. Pictures and clips without sound are skipped, and so are clips already close to the target.
 
 Once the clips match, old **Volume** values that only fixed loudness are no longer needed. Add `-reset-volume` to `-apply` to clear **Volume** on every clip the script changed. This rewrites `commands.yaml`. Click **Reload** on Commands afterwards.
 
@@ -142,7 +142,7 @@ Once the clips match, old **Volume** values that only fixed loudness are no long
 | `-commands` | `<media>/commands.yaml` | Custom commands file. |
 | `-backup` | `<media>/.loudnorm-backup` | Where originals go. |
 
-A clip with sharp peaks can end a little below the target, because the peak limit wins. It then shows "would normalize" on every run. Re-encoding it again does not help. Raise `-tolerance` (for example `2`) instead.
+A clip with sharp peaks can end a little below the target, because the peak limit wins. Later runs show it as `peak-limited` and leave it alone, since another re-encode would not make it louder. `-force` re-encodes it anyway.
 
 If your ffmpeg has no Vorbis encoder (Homebrew builds do not), Vorbis sound in `.webm` files is re-encoded as Opus. Browsers and OBS play both.
 

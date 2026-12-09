@@ -48,6 +48,7 @@ type options struct {
 	resetVolume bool
 	files       []string
 	encoders    encoderSet
+	manifest    *manifest
 }
 
 func main() {
@@ -129,6 +130,11 @@ func run(ctx context.Context, o options, out io.Writer) error {
 			return err
 		}
 		o.encoders = enc
+		man, err := loadManifest(o.backup)
+		if err != nil {
+			return err
+		}
+		o.manifest = man
 	}
 
 	doc, docErr := alerts.LoadFile(o.commands)

@@ -203,3 +203,81 @@ func TestExpandHome(t *testing.T) {
 		}
 	}
 }
+
+func TestPeakLimited(t *testing.T) {
+	o := options{target: -16, truePeak: -1.5}
+	cases := []struct {
+		name     string
+		lufs, tp float64
+		want     bool
+	}{
+		{"quiet, peak at ceiling", -17.8, -1.6, true},
+		{"quiet, peak above ceiling", -17.2, -1.4, true},
+		{"quiet, headroom left", -23, -10, false},
+		{"loud, peak at ceiling", -10, -1.5, false},
+	}
+	for _, c := range cases {
+		if got := peakLimited(c.lufs, c.tp, o); got != c.want {
+			t.Errorf("%s: got %v want %v", c.name, got, c.want)
+		}
+	}
+}
+
+func TestPlanSource(t *testing.T) {
+	media := t.TempDir()
+	backupDir := filepath.Join(media, ".loudnorm-backup")
+	write := func(path, body string) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	clip := filepath.Join(media, "a.webm")
+	backup := filepath.Join(backupDir, "a.webm")
+
+	man, err := loadManifest(backupDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	o := options{media: media, backup: backupDir, manifest: man}
+
+	// First run: no record, no backup.
+	write(clip, "original")
+	p, err := planSource(o, "a.webm", clip)
+	if err != nil || p.fromBackup || !p.refreshBackup || p.src != clip {
+		t.Fatalf("first run: %+v, %v", p, err)
+	}
+
+	// After our own write: encode from the backup.
+	write(backup, "original")
+	write(clip, "output")
+	if err := man.record("a.webm", clip); err != nil {
+		t.Fatal(err)
+	}
+	reloaded, err := loadManifest(backupDir)
+	if err != nil || reloaded.Outputs["a.webm"] != man.Outputs["a.webm"] {
+		t.Fatalf("manifest not saved: %+v, %v", reloaded, err)
+	}
+	p, err = planSource(o, "a.webm", clip)
+	if err != nil || !p.fromBackup || p.refreshBackup || p.src != backup {
+		t.Fatalf("own output: %+v, %v", p, err)
+	}
+
+	// The user dropped in a new clip with the same name: it is the new original.
+	write(clip, "new clip")
+	p, err = planSource(o, "a.webm", clip)
+	if err != nil || p.fromBackup || !p.refreshBackup || p.src != clip {
+		t.Fatalf("replaced clip: %+v, %v", p, err)
+	}
+
+	// A backup from an older run without a record is never overwritten.
+	write(filepath.Join(media, "b.webm"), "current")
+	write(filepath.Join(backupDir, "b.webm"), "old original")
+	p, err = planSource(o, "b.webm", filepath.Join(media, "b.webm"))
+	if err != nil || p.fromBackup || p.refreshBackup {
+		t.Fatalf("legacy backup: %+v, %v", p, err)
+	}
+}

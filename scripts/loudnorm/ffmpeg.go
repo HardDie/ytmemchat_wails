@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"math"
 	"os"
 	"os/exec"
@@ -86,10 +85,14 @@ func processFile(ctx context.Context, o options, rel string) result {
 		res.skipped = "already at target"
 		return res
 	}
+	if !o.force && peakLimited(in, tp, o) {
+		res.skipped = "peak-limited, cannot get louder"
+		return res
+	}
 	if !o.apply {
 		return res
 	}
-	if err := normalize(ctx, path, rel, info, m, o); err != nil {
+	if err := apply(ctx, o, rel, path, info, m); err != nil {
 		res.err = err
 		return res
 	}
@@ -97,8 +100,56 @@ func processFile(ctx context.Context, o options, rel string) result {
 	return res
 }
 
+// apply re-encodes one clip. It encodes from the original in the backup
+// folder when the current file is our own earlier output, so a clip is never
+// more than one lossy encode away from its source.
+func apply(ctx context.Context, o options, rel, path string, info *audioInfo, m measurement) error {
+	p, err := planSource(o, rel, path)
+	if err != nil {
+		return err
+	}
+	if p.fromBackup {
+		info, err = probeAudio(ctx, p.src)
+		if err != nil {
+			return fmt.Errorf("backup: %w", err)
+		}
+		if info == nil {
+			return errors.New("backup has no audio")
+		}
+		if m, err = measure(ctx, p.src, o); err != nil {
+			return fmt.Errorf("backup: %w", err)
+		}
+	}
+	tmp, err := encode(ctx, p.src, path, info, m, o)
+	if err != nil {
+		return err
+	}
+	if p.refreshBackup {
+		if err := copyFile(path, p.backup); err != nil {
+			_ = os.Remove(tmp)
+			return fmt.Errorf("backup: %w", err)
+		}
+	}
+	if err := os.Rename(tmp, path); err != nil {
+		_ = os.Remove(tmp)
+		return fmt.Errorf("replace: %w", err)
+	}
+	return o.manifest.record(rel, path)
+}
+
 func withinTarget(lufs, truePeak float64, o options) bool {
 	return math.Abs(lufs-o.target) <= o.tolerance && truePeak <= o.truePeak+0.5
+}
+
+// peakLimitHeadroom is how close to the true-peak ceiling counts as "at the ceiling".
+const peakLimitHeadroom = 0.5
+
+// peakLimited reports a clip that is below the target but already peaks at the
+// ceiling. loudnorm cannot raise it without hitting the limit, so a re-encode
+// lands at the same loudness and only costs quality. Without this check such
+// clips would be re-encoded on every -apply run.
+func peakLimited(lufs, truePeak float64, o options) bool {
+	return lufs < o.target && truePeak >= o.truePeak-peakLimitHeadroom
 }
 
 // probeAudio returns nil when the file has no audio stream.
@@ -239,12 +290,14 @@ func bitrate(info audioInfo, fallback string) string {
 	return strconv.Itoa(max(n, 96000))
 }
 
-func normalize(ctx context.Context, path, rel string, info *audioInfo, m measurement, o options) error {
+// encode writes a loudness-corrected copy of src next to dst and returns
+// the temp path. dst decides the container, so the file name never changes.
+func encode(ctx context.Context, src, dst string, info *audioInfo, m measurement, o options) (string, error) {
 	filter := fmt.Sprintf("%s:measured_I=%s:measured_TP=%s:measured_LRA=%s:measured_thresh=%s:offset=%s:linear=true",
 		loudnormArgs(o), m.InputI, m.InputTP, m.InputLRA, m.InputThresh, m.TargetOffset)
-	ext := filepath.Ext(path)
-	tmp := filepath.Join(filepath.Dir(path), ".loudnorm-tmp-"+filepath.Base(path))
-	args := []string{"-hide_banner", "-nostats", "-loglevel", "error", "-y", "-i", path,
+	ext := filepath.Ext(dst)
+	tmp := filepath.Join(filepath.Dir(dst), ".loudnorm-tmp-"+filepath.Base(dst))
+	args := []string{"-hide_banner", "-nostats", "-loglevel", "error", "-y", "-i", src,
 		"-map", "0:v?", "-map", "0:a:0", "-map_metadata", "0",
 		"-c:v", "copy", "-af", filter}
 	// loudnorm upsamples to 192 kHz; go back to the source rate.
@@ -253,7 +306,7 @@ func normalize(ctx context.Context, path, rel string, info *audioInfo, m measure
 	}
 	encArgs, err := audioEncoder(*info, ext, o.encoders)
 	if err != nil {
-		return err
+		return "", err
 	}
 	args = append(args, encArgs...)
 	if strings.EqualFold(ext, ".mp4") || strings.EqualFold(ext, ".m4a") || strings.EqualFold(ext, ".mov") {
@@ -266,47 +319,9 @@ func normalize(ctx context.Context, path, rel string, info *audioInfo, m measure
 	cmd.Stderr = &stderr
 	if err := cmd.Run(); err != nil {
 		_ = os.Remove(tmp)
-		return fmt.Errorf("ffmpeg encode: %w: %s", err, lastLine(stderr.String()))
+		return "", fmt.Errorf("ffmpeg encode: %w: %s", err, lastLine(stderr.String()))
 	}
-	if err := backupOriginal(path, filepath.Join(o.backup, filepath.FromSlash(rel))); err != nil {
-		_ = os.Remove(tmp)
-		return err
-	}
-	if err := os.Rename(tmp, path); err != nil {
-		_ = os.Remove(tmp)
-		return fmt.Errorf("replace: %w", err)
-	}
-	return nil
-}
-
-// backupOriginal copies src to dst once. An existing backup is kept, so
-// running the script twice never overwrites the true original.
-func backupOriginal(src, dst string) error {
-	if _, err := os.Stat(dst); err == nil {
-		return nil
-	}
-	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
-		return fmt.Errorf("backup: %w", err)
-	}
-	in, err := os.Open(src)
-	if err != nil {
-		return fmt.Errorf("backup: %w", err)
-	}
-	defer in.Close()
-	out, err := os.Create(dst)
-	if err != nil {
-		return fmt.Errorf("backup: %w", err)
-	}
-	if _, err := io.Copy(out, in); err != nil {
-		_ = out.Close()
-		_ = os.Remove(dst)
-		return fmt.Errorf("backup: %w", err)
-	}
-	if err := out.Close(); err != nil {
-		_ = os.Remove(dst)
-		return fmt.Errorf("backup: %w", err)
-	}
-	return nil
+	return tmp, nil
 }
 
 func exitDetail(err error) error {
