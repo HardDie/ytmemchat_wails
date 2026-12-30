@@ -275,6 +275,121 @@
     </script>
 
     <script>
+    /* <====== YouTube emoji ======> */
+    /* YouTube's own emoji arrive as :name: text; show the closest standard */
+    /* emoji. Unlisted names (:socialdist:, channel emoji) stay as text. */
+    const YOUTUBE_EMOJI = {
+        ':hand-pink-waving:': '👋',
+        ':face-blue-smiling:': '😄',
+        ':face-red-droopy-eyes:': '😒',
+        ':face-purple-crying:': '😭',
+        ':text-green-game-over:': '🎮',
+        ':person-turqouise-waving:': '🙋',
+        ':face-green-smiling:': '😆',
+        ':face-orange-frowning:': '😬',
+        ':eyes-purple-crying:': '🥲',
+        ':face-fuchsia-wide-eyes:': '😱',
+        ':cat-orange-whistling:': '😼',
+        ':face-blue-wide-eyes:': '😱',
+        ':face-orange-raised-eyebrow:': '🤨',
+        ':face-fuchsia-tongue-out:': '😝',
+        ':face-orange-biting-nails:': '😰',
+        ':face-red-heart-shape:': '🥰',
+        ':face-fuchsia-poop-shape:': '💩',
+        ':face-purple-wide-eyes:': '😮',
+        ':glasses-purple-yellow-diamond:': '🕶️',
+        ':face-pink-tears:': '😭',
+        ':body-blue-raised-arms:': '🤷',
+        ':hand-orange-covering-eyes:': '🫣',
+        ':trophy-yellow-smiling:': '🏆',
+        ':eyes-pink-heart-shape:': '😍',
+        ':face-turquoise-covering-eyes:': '🫣',
+        ':hand-green-crystal-ball:': '🔮',
+        ':face-turquoise-drinking-coffee:': '☕',
+        ':body-green-covering-eyes:': '🙈',
+        ':goat-turquoise-white-horns:': '🐐',
+        ':hand-purple-blue-peace:': '✌️',
+        ':face-blue-question-mark:': '🤔',
+        ':face-blue-covering-eyes:': '🤦',
+        ':face-purple-smiling-fangs:': '😈',
+        ':face-purple-sweating:': '😰',
+        ':face-purple-smiling-tears:': '😂',
+        ':face-blue-star-eyes:': '🤩',
+        ':face-blue-heart-eyes:': '😍',
+        ':face-blue-three-eyes:': '👁️',
+        ':face-blue-droopy-eyes:': '🥴',
+        ':planet-orange-purple-ring:': '🪐',
+        ':face-turquoise-speaker-shape:': '📢',
+        ':octopus-red-waving:': '🐙',
+        ':pillow-turquoise-hot-chocolate:': '😴',
+        ':hourglass-purple-sand-orange:': '⏳',
+        ':fish-orange-wide-eyes:': '🐟',
+        ':popcorn-yellow-striped-smile:': '🍿',
+        ':penguin-blue-waving-tear:': '🐧',
+        ':clock-turquoise-looking-up:': '🕒',
+        ':face-red-smiling-live:': '🔴',
+        ':hands-yellow-heart-red:': '🫶',
+        ':volcano-green-lava-orange:': '🌋',
+        ':person-turquoise-waving-speech:': '🙋',
+        ':face-orange-tv-shape:': '📺',
+        ':face-blue-spam-shape:': '🥫',
+        ':face-fuchsia-flower-shape:': '🌸',
+        ':person-blue-holding-pencil:': '✏️',
+        ':body-turquoise-yoga-pose:': '🧘',
+        ':location-yellow-teal-bars:': '📍',
+        ':person-turquoise-writing-headphones:': '📝',
+        ':person-turquoise-wizard-wand:': '🧙',
+        ':person-blue-eating-spaghetti:': '🍝',
+        ':face-turquoise-music-note:': '🎵',
+        ':person-pink-swaying-hair:': '💃',
+        ':person-blue-speaking-microphone:': '🎤',
+        ':rocket-red-countdown-liftoff:': '🚀',
+        ':face-purple-rain-drops:': '😢',
+        ':face-pink-drinking-tea:': '🍵',
+        ':person-purple-stage-event:': '🎭',
+        ':face-purple-open-box:': '📦',
+        ':person-yellow-podium-blue:': '🥳',
+        ':baseball-white-cap-out:': '⚾',
+        ':whistle-red-blow:': '📣',
+        ':person-turquoise-crowd-surf:': '🙌',
+        ':finger-red-number-one:': '☝️',
+        ':text-yellow-goal:': '⚽',
+        ':medal-yellow-first-red:': '🥇',
+        ':person-blue-wheelchair-race:': '🧑‍🦽',
+        ':card-red-penalty:': '🟥',
+        ':stopwatch-blue-hand-timer:': '⏱️',
+        ':yt:': '▶️',
+        ':oops:': '🐒',
+        ':buffering:': '⏳',
+        ':stayhome:': '🏠',
+        ':dothefive:': '🖐️',
+        ':elbowbump:': '🤝',
+        ':goodvibes:': '😊',
+        ':thanksdoc:': '❤️',
+        ':videocall:': '🤳',
+        ':virtualhug:': '🤗',
+        ':yougotthis:': '👍',
+        ':sanitizer:': '🧴',
+        ':takeout:': '🥡',
+        ':hydrate:': '🥤',
+        ':chillwcat:': '🐱',
+        ':chillwdog:': '🐶',
+        ':elbowcough:': '🤧',
+        ':learning:': '💡',
+        ':washhands:': '🧼',
+        ':shelterin:': '🐱',
+    };
+    /* Names hold only a-z and '-', so they need no regex escape. */
+    const youtubeEmojiRe = new RegExp(Object.keys(YOUTUBE_EMOJI).join('|'), 'g');
+
+    function replaceYouTubeEmoji(text) {
+        return String(text || '').replace(youtubeEmojiRe, function(name) {
+            return YOUTUBE_EMOJI[name];
+        });
+    }
+    </script>
+
+    <script>
     /* <====== Draw ======> */
     var webDebug = false;
 
@@ -332,7 +447,7 @@
         authorSpan.textContent = msg.authorName + ": ";
         const textSpan = document.createElement('span');
         textSpan.className = 'text';
-        textSpan.textContent = msg.messageText;
+        textSpan.textContent = replaceYouTubeEmoji(msg.messageText);
         content.appendChild(authorSpan);
         content.appendChild(textSpan);
         return content;

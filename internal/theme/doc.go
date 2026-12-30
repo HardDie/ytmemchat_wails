@@ -110,7 +110,8 @@
 //
 // Every family variable lists the theme family, then -apple-system and
 // sans-serif for text, then the color emoji fonts. Emoji glyphs are not in
-// theme fonts, so they fall back to the system color emoji font.
+// theme fonts, so they fall back to the system color emoji font, then to
+// the built-in [EmojiFamily], which every theme imports.
 //
 // [Default] values match the chat page look before themes existed.
 package theme

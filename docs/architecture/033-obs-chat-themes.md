@@ -47,6 +47,9 @@ Use options 2 and 4.
    6. Each family list ends with `-apple-system`, `sans-serif`, then color emoji fonts.
    7. Emoji fonts: `Apple Color Emoji`, `Segoe UI Emoji`, `Noto Color Emoji`.
    8. Theme fonts have no emoji; Chrome falls through to the emoji font.
+   9. `Noto Color Emoji` is built in (OFL 1.1, about 2 MB).
+   10. Every theme CSS imports it last, user themes too.
+   11. System emoji fonts come first; the built-in one covers gaps.
 3. Sources
    1. Built-in themes and fonts are embedded in the app.
    2. The user config folder holds more.

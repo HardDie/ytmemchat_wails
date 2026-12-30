@@ -42,6 +42,23 @@ func TestBuiltinStore(t *testing.T) {
 	}
 }
 
+// emojiImport is the last @import of every theme.
+const emojiImport = `@import url("/obs/fonts/noto-color-emoji/font.css");` + "\n"
+
+func TestBuiltinThemesImportEmojiFont(t *testing.T) {
+	s := NewStore(Builtin())
+	for _, name := range s.Names() {
+		th, err := s.Theme(name)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		css := string(th.CSS(s.FontURL("/obs/fonts")))
+		if !strings.Contains(css, emojiImport+":root {") {
+			t.Errorf("%s CSS wants the emoji @import last:\n%s", name, css)
+		}
+	}
+}
+
 func TestBuiltinTryToPlayDark(t *testing.T) {
 	s := NewStore(Builtin())
 	want := []string{
@@ -58,9 +75,9 @@ func TestBuiltinTryToPlayDark(t *testing.T) {
 			t.Fatalf("%s: %v", name, err)
 		}
 		css := string(th.CSS(s.FontURL("/obs/fonts")))
-		imp := `@import url("/obs/fonts/manrope/font.css");` + "\n"
-		if !strings.HasPrefix(css, imp) || strings.Count(css, "@import") != 1 {
-			t.Fatalf("%s CSS wants one Manrope @import first:\n%s", name, css)
+		imp := `@import url("/obs/fonts/manrope/font.css");` + "\n" + emojiImport
+		if !strings.HasPrefix(css, imp) || strings.Count(css, "@import") != 2 {
+			t.Fatalf("%s CSS wants Manrope and emoji @imports first:\n%s", name, css)
 		}
 	}
 }
@@ -74,9 +91,9 @@ func TestBuiltinTryToPlayWinter(t *testing.T) {
 		}
 		css := string(th.CSS(s.FontURL("/obs/fonts")))
 		imp := `@import url("/obs/fonts/lobster/font.css");` + "\n" +
-			`@import url("/obs/fonts/manrope/font.css");` + "\n"
-		if !strings.HasPrefix(css, imp) || strings.Count(css, "@import") != 2 {
-			t.Fatalf("%s CSS wants Lobster and Manrope @imports first:\n%s", name, css)
+			`@import url("/obs/fonts/manrope/font.css");` + "\n" + emojiImport
+		if !strings.HasPrefix(css, imp) || strings.Count(css, "@import") != 3 {
+			t.Fatalf("%s CSS wants Lobster, Manrope, and emoji @imports first:\n%s", name, css)
 		}
 	}
 }
@@ -93,6 +110,10 @@ func TestBuiltinManrope(t *testing.T) {
 
 func TestBuiltinLobster(t *testing.T) {
 	checkBuiltinFont(t, "Lobster", "lobster")
+}
+
+func TestBuiltinEmoji(t *testing.T) {
+	checkBuiltinFont(t, EmojiFamily, "noto-color-emoji")
 }
 
 func checkBuiltinFont(t *testing.T, family, dir string) {

@@ -46,6 +46,7 @@
 * **4a. Pick while chat sources are open:** they switch too; see [UC-25](uc-25-chat-theme-autoupdate.md).
 * **3a. Pick without Save:** nothing is stored; Home and OBS keep the old theme.
 * **4b. Save with the theme unchanged:** the stored name stays, even when its file is gone.
+* **12g. No system emoji font:** emoji render in the built-in `Noto Color Emoji`.
 
 ## Postconditions
 

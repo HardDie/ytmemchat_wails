@@ -42,3 +42,4 @@ ADRs live in this folder. Number them in order (`001`, `002`, …). Status is on
 | [036](036-chat-theme-autoupdate.md) | Chat pages follow the saved theme | Accepted |
 | [037](037-chat-theme-in-configuration.md) | Chat theme is a Configuration setting | Accepted |
 | [038](038-loudnorm-script.md) | Loudness normalization script for alert clips | Accepted |
+| [039](039-youtube-emoji-swap.md) | Chat page swaps YouTube emoji for standard ones | Accepted |

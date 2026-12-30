@@ -243,11 +243,13 @@ When the app starts, the app log gets a warning for each name the app skips. The
 
 ## Emoji
 
-Theme fonts have no emoji. Every font list ends with the system color emoji fonts: `Apple Color Emoji`, `Segoe UI Emoji`, and `Noto Color Emoji`. The app ships none of them.
+Theme fonts have no emoji. Every font list ends with the system color emoji fonts: `Apple Color Emoji`, `Segoe UI Emoji`, and `Noto Color Emoji`. The app ships `Noto Color Emoji`, and every theme loads it, your own themes too.
 
-macOS and Windows have one already. On Linux, install your distribution's Noto Color Emoji package if emoji show as boxes. Debian and Ubuntu call it `fonts-noto-color-emoji`.
+macOS and Windows use their own emoji font first. The built-in one fills in what the system lacks. Linux needs no extra package.
 
-Custom channel emoji stay as `:name:` text.
+YouTube's own emoji, such as `:face-blue-smiling:`, are pictures, not characters. The chat page shows the closest standard emoji instead, here 😄. This works in every theme, with or without an API key. `:socialdist:` has no good match, so it stays as text.
+
+Custom channel emoji, such as `:pog:`, also stay as `:name:` text.
 
 ## Add your own theme
 
@@ -270,6 +272,6 @@ To change a built-in theme, save a file with the same name in your `themes/` fol
 
 **The font does not load.** Check that the folder is the family slug and every file name is lower case. Check that each `url(...)` in `font.css` matches a file name exactly. Restart the app to see the name warnings in the log.
 
-**Emoji show as boxes.** Install a color emoji font. See [Emoji](#emoji).
+**Emoji show as boxes.** Refresh the Browser Source cache, so OBS loads the built-in emoji font. See [Emoji](#emoji).
 
 **The old look sticks.** In OBS, open the Browser Source and click **Refresh cache of current page**.

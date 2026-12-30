@@ -289,8 +289,12 @@ func (t *Theme) families() []field {
 // The system UI font and sans-serif cover missing text glyphs; the color
 // emoji fonts come last so emoji render in color on macOS, Windows, and
 // Linux. Chrome keeps walking the list after sans-serif for a glyph that
-// font lacks.
-const familyFallback = "-apple-system, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji'"
+// font lacks. The last one, [EmojiFamily], ships with the app.
+const familyFallback = "-apple-system, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', '" + EmojiFamily + "'"
+
+// EmojiFamily is the built-in color emoji font. Every theme imports it, so
+// emoji render even when the system has no emoji font.
+const EmojiFamily = "Noto Color Emoji"
 
 var familyRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9 _-]{0,63}$`)
 
@@ -346,19 +350,23 @@ func checkValue(name, v string) error {
 // CSS renders the theme as a stylesheet. fontURL maps a family name to the
 // URL of its font.css; it returns "" when the family has no folder, and
 // then no @import is written for it. fontURL may be nil. Each family is
-// imported once. A URL with a quote, backslash, or line break is skipped.
+// imported once, and [EmojiFamily] is always imported last. A URL with a quote, backslash, or line break is skipped.
 // See the package doc for the variable names.
 func (t *Theme) CSS(fontURL func(family string) string) []byte {
 	var b bytes.Buffer
 	if fontURL != nil {
 		seen := map[string]bool{}
+		families := make([]string, 0, 4)
 		for _, f := range t.families() {
-			slug := Slug(*f.v)
+			families = append(families, *f.v)
+		}
+		for _, family := range append(families, EmojiFamily) {
+			slug := Slug(family)
 			if seen[slug] {
 				continue
 			}
 			seen[slug] = true
-			u := fontURL(*f.v)
+			u := fontURL(family)
 			if u == "" || strings.ContainsAny(u, "\"\\\r\n") {
 				continue
 			}

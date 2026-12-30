@@ -185,6 +185,9 @@ Chat query `?transparent=1`:
 38. Missing or any other `autoupdate` value follows `obs.Config.ChatTheme`.
 39. A following page with another theme gets a 302; only `theme` changes.
 40. The stale `v` redirect runs before the theme redirect.
+41. `Noto Color Emoji` is a built-in font; every theme CSS imports it last, after system emoji fonts.
+42. `chat.html` swaps YouTube emoji names for standard emoji ([039](docs/architecture/039-youtube-emoji-swap.md)).
+43. The swap is display only; WS `messageText` keeps the `:name:` text.
 
 **Chat WS payload** (same as `ytmemchat/internal/chat/contract.go`, plus control `type`)
 

@@ -24,6 +24,8 @@
 * **1d. Unknown or invalid `theme`:** the page links `default`.
 * **1e. `?textColor=`:** removed and ignored; the theme sets text color.
 * **1f. `?transparent=0` (or `false`):** the page adds `body.opaque`; it beats a transparent theme.
+* **4a. Text has a YouTube emoji name, such as `:face-blue-smiling:`:** the row shows the closest standard emoji.
+* **4b. Unlisted name, such as `:socialdist:` or a channel emoji:** it stays as text.
 
 ## Postconditions
 
