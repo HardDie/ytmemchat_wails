@@ -10,7 +10,8 @@ import (
 // safe to join into the page regex and listed once, no value is empty or
 // plain ASCII, and message text goes through the swap.
 func TestChatHTMLYouTubeEmoji(t *testing.T) {
-	html := string(chatHTML)
+	// Git on Windows may check the page out with CRLF.
+	html := strings.ReplaceAll(string(chatHTML), "\r\n", "\n")
 	_, rest, ok := strings.Cut(html, "const YOUTUBE_EMOJI = {\n")
 	if !ok {
 		t.Fatal("chat.html has no YOUTUBE_EMOJI table")
